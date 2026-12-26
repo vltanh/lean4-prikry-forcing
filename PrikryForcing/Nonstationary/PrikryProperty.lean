@@ -9,8 +9,8 @@ If the iterands of an iteration with nonstationary support are forced to have th
 then so does the iteration (`NSData.prikryProp`). In terms of the forcing language: every condition
 has a direct extension that decides a given sentence (`NSData.exists_decides`).
 
-Let `K` be an open set of conditions of `P_α` that is determined by dense sets, and `p` a condition
-without a direct extension in `K`. By recursion on the support of `p` one chooses direct extensions
+Let `K` be an open set of conditions of `P_α` that is determined by dense subsets of the iterations
+`P_{β + 1}`, and `p` a condition without a direct extension in `K`. By recursion on the support of `p` one chooses direct extensions
 `p* β ≤* p β` such that no extension of `p* ↾ β` has a tail that is a direct extension of the tail of
 `p` and leads into `K`. At `β + 1` the Prikry property of the iterand at `β` applies. At a limit
 stage `β` an extension of `p* ↾ β` is a direct extension from some stage below `β` on. For `β = α` no
@@ -161,13 +161,15 @@ variable (hD : NSData D)
 
 include hD
 
-/-- Let `K` be an open set of conditions that is determined by dense sets, and `p` a condition
-without a direct extension in `K`. Then `p` has a direct extension without extensions in `K`. -/
+/-- Let `K` be an open set of conditions that is determined by dense subsets of `P_{β + 1}`, for all
+`β` in the support of the condition `p`, and assume that `p` has no direct extension in `K`. Then `p`
+has a direct extension without extensions in `K`. -/
 theorem exists_avoid (hα : IsOrd α)
     (hQ : ∀ β, β ∈ α → β ∈ dom D →
       IterandPrikry (nsP D β) (nsR D β) (pfst (app D β)) (psnd (app D β)))
-    (hK : IsOpen (nsP D α) (nsR D α) K)
-    (hK' : ∀ q, IsCond D α q → DenseBelow (nsP D α) (nsR D α) K q → q ∈ K)
+    (hK : IsOpen (nsP D α) (nsR D α) K) (hKs : K ⊆ nsP D α)
+    (hK' : ∀ β q, β ∈ dom p → IsCond D α q → (∀ u, NLe D (succ β) u (rst q (succ β)) →
+      ∃ u', NLe D (succ β) u' u ∧ splice (succ β) u' q ∈ K) → q ∈ K)
     (hp : IsCond D α p) (h : ∀ q, SLe D α q p → q ∉ K) :
     ∃ q, SLe D α q p ∧ ∀ r, NLe D α r q → r ∉ K := by
   let Inv : V → V → Prop := fun β g => SLe D β g (rst p β) ∧ ∀ w, NLe D β w g → ¬ Leads D α K p β w
@@ -221,7 +223,11 @@ theorem exists_avoid (hα : IsOrd α)
     have h7 := h4 _ _ hwE h6 h5.2
     have hyw : FS D β (rst w β) y y := hI.mono_S _ _ _ _ hyy h6
     have hr := isCond_ext1 hβO h6.left hβD hyw
-    obtain ⟨q, hq, hq1, hq2, hq3⟩ := hD.exists_tail hα hβO.succ hβs' hp hr hK hK' fun r' hr' => by
+    have hKt : ∀ t q, t ∈ K → IsCond D α q → NLe D (succ β) (rst q (succ β)) (rst t (succ β)) →
+        TailLe D (succ β) q t → q ∈ K := fun t q ht hq h8 h9 =>
+      hK t q ht (hD.nLe_of hβO.succ hq (mem_nsP.1 (hKs t ht)) h8 h9)
+    obtain ⟨q, hq, hq1, hq2, hq3⟩ := hD.exists_tail hα hβO.succ hβs' hp hr hKt (hK' β · hβ)
+        fun r' hr' => by
       obtain ⟨h8, -, h9, -⟩ := nLe_iff.1 hr'
       have h10 := h9 β (mem_dom_ext1.2 (.inr rfl))
       rw [(app_ext1_mem h6.left).1] at h10
@@ -334,11 +340,21 @@ theorem prikryProp (hα : IsOrd α) (hQ : ∀ β, β ∈ α → β ∈ dom D →
   · obtain ⟨q, hq, h1⟩ := h
     exact ⟨q, hq, .inr ((hK q).1 h1).2⟩
   · push Not at h
-    obtain ⟨q, hq, h1⟩ := hD.exists_avoid hα hQ (K := K) (fun q r hq hr => (hK r).2 ⟨hr.1, fun s hs =>
-      ((hK q).1 hq).2 s (hP.trans hs hr)⟩) (fun q hq h1 => (hK q).2 ⟨mem_nsP.2 hq, fun r hr => by
-        obtain ⟨s, hs, h2⟩ := h1 r hr
-        obtain ⟨t, ht, h3⟩ := ((hK s).1 h2).2 s (hP.refl hs.1)
-        exact ⟨t, hP.trans ht hs, h3⟩⟩) (mem_nsP.1 hp) h
+    have hKo : ∀ q r, q ∈ K → NLe D α r q → r ∈ K := fun q r hq hr =>
+      (hK r).2 ⟨hr.1, fun s hs => ((hK q).1 hq).2 s (hP.trans hs hr)⟩
+    obtain ⟨q, hq, h1⟩ := hD.exists_avoid hα hQ (K := K) hKo (fun q hq => ((hK q).1 hq).1)
+      (fun β q hβ hq h1 => (hK q).2 ⟨mem_nsP.2 hq, fun r hr => by
+        have hβα := ((mem_nsP.1 hp).2.1 β hβ).1
+        have hβO := (hα.mem hβα).succ
+        have hβs : succ β ⊆ α := fun ξ hξ => (mem_succ.1 hξ).elim (fun h => hα.trans h hβα)
+          fun h => h ▸ hβα
+        obtain ⟨u, hu, h2⟩ := h1 _ (NLe.rst hr hβs hβO)
+        have h3 := hD.splice_nLe hα hβO hβs (NLe.left hr) hu
+        have h4 := hKo _ _ h2 (hD.nLe_splice hα hβO hβs (hD.nLe_trans hα h3 hr)
+          (hD.nLe_trans hβO hu (NLe.rst hr hβs hβO)) (by
+            rw [rst_splice_self hu.left (NLe.left hr).1]; exact hD.nLe_refl hu.left))
+        obtain ⟨s, hs, h5⟩ := ((hK _).1 h4).2 _ (hP.refl (mem_nsP.2 h3.left))
+        exact ⟨s, hP.trans hs h3, h5⟩⟩) (mem_nsP.1 hp) h
     exact ⟨q, hq, .inl fun r hr hrW => h1 r hr ((hK r).2 ⟨hr.1, fun s hs =>
       ⟨s, hP.refl hs.1, hW r s hrW hs⟩⟩)⟩
 

@@ -15,7 +15,7 @@ Let `P_α` be an iteration with nonstationary support and `β ≤ α`.
   in `A` forces that the tails of `q` and `t u` are equal on the support of `t u`.
 * `NSData.exists_tail`: if densely many extensions of `r ∈ P_β` have a tail that is a direct
   extension of the tail of `p` and gives a condition in the open set `K`, then there is one such
-  tail for `r`, when `K` is determined by dense sets.
+  tail for `r`, when `K` is determined by dense subsets of `P_β`.
 -/
 
 @[expose] public section
@@ -328,12 +328,16 @@ theorem exists_mix (hα : IsOrd α) (hβ : IsOrd β) (hβα : β ⊆ α) (hr : I
     rw [app_splice_of_notMem h]
     exact (h1 δ h2).2.2 u hu hδ q' hq' hu'
 
-/-- **A tail for a condition.** Let `K` be an open set of conditions of `P_α` that is determined by
-dense sets, and `r ∈ P_β`. If below each extension of `r` some `u ∈ P_β` has a tail that is a direct
-extension of the tail of `p` and forms with `u` an element of `K`, then `r` has such a tail. -/
+/-- **A tail for a condition.** Let `K` be a set of conditions of `P_α` that contains, with `t`,
+every condition `q` such that `q ↾ β` extends `t ↾ β` and the tail of `q` is a direct extension of the
+tail of `t`, and that is determined by dense subsets of `P_β`. If below each extension of `r ∈ P_β`
+some `u ∈ P_β` has a tail that is a direct extension of the tail of `p` and forms with `u` an element
+of `K`, then `r` has such a tail. -/
 theorem exists_tail (hα : IsOrd α) (hβ : IsOrd β) (hβα : β ⊆ α) (hp : IsCond D α p)
-    (hr : IsCond D β r) (hK : IsOpen (nsP D α) (nsR D α) K)
-    (hK' : ∀ q, IsCond D α q → DenseBelow (nsP D α) (nsR D α) K q → q ∈ K)
+    (hr : IsCond D β r)
+    (hK : ∀ t q, t ∈ K → IsCond D α q → NLe D β (rst q β) (rst t β) → TailLe D β q t → q ∈ K)
+    (hK' : ∀ q, IsCond D α q →
+      (∀ u, NLe D β u (rst q β) → ∃ u', NLe D β u' u ∧ splice β u' q ∈ K) → q ∈ K)
     (h : ∀ r', NLe D β r' r → ∃ t, t ∈ K ∧ IsCond D α t ∧ NLe D β (rst t β) r' ∧ TailLe D β t p) :
     ∃ q, q ∈ K ∧ IsCond D α q ∧ rst q β = r ∧ TailLe D β q p := by
   let E : V := sep (nsP D β) fun u => NLe D β u r ∧
@@ -371,15 +375,19 @@ theorem exists_tail (hα : IsOrd α) (hβ : IsOrd β) (hβα : β ⊆ α) (hp : 
           (hD.nLe_refl (hq.rst hγα hγ))).rst (hγ.1 ε h7) hεO
         rwa [rst_rst (hγ.1 ε h7)] at this
       · rw [rst_rst hβε, rst_splice_self h4.left (hq.1.rst γ)]; exact h3
-  refine ⟨q, hK' q hq fun q' hq' => ?_, hq, hqr, fun γ hγ hγβ => ?_⟩
-  · have h2 : NLe D β (rst q' β) r := hqr ▸ NLe.rst hq' hβα hβ
-    obtain ⟨a, s, ha, h3, h4⟩ := hpre _ h2
-    have h5 := hD.splice_nLe hα hβ hβα (NLe.left hq') h3
-    refine ⟨splice β s q', h5, hK _ _ (ht a ha).1 ?_⟩
-    have h6 := key a ha α hα (Subset.refl α) hβα (splice β s q')
-      (by rw [hq.rst_self]; exact hD.nLe_trans hα h5 hq')
-      (by rw [rst_splice_self h3.left (NLe.left hq').1]; exact h4)
-    rwa [(mem_nsP.1 (ht a ha).2.1).rst_self] at h6
+  refine ⟨q, hK' q hq fun u hu => ?_, hq, hqr, fun γ hγ hγβ => ?_⟩
+  · obtain ⟨a, s, ha, h3, h4⟩ := hpre u (hqr ▸ hu)
+    have h5 := hD.nLe_trans hβ h3 hu
+    have h6 := hD.splice_mem hα hβ hβα hq h5
+    refine ⟨s, h3, hK _ _ (ht a ha).1 h6 ?_ fun γ hγ hγβ => ?_⟩
+    · rw [rst_splice_self h3.left hq.1, (ht a ha).2.2.1]; exact h4
+    · obtain ⟨h7, h8⟩ := h1 a γ ha hγ hγβ
+      have hγα := (hq.2.1 γ h7).1
+      have hβγ := ((hα.mem hγα).mem_or_subset hβ).resolve_left hγβ
+      refine ⟨mem_dom_splice.2 (.inr ⟨hγβ, h7⟩), ?_⟩
+      rw [app_splice_of_notMem hγβ]
+      refine (h8 _ ((hD.splice_nLe hα hβ hβα hq h5).rst (hα.1 γ hγα) (hα.mem hγα)) ?_).1
+      rw [rst_rst hβγ, rst_splice_self h3.left hq.1]; exact h4
   · have hγα := (hp.2.1 γ hγ).1
     have hγO := hα.mem hγα
     have hβγ := (hγO.mem_or_subset hβ).resolve_left hγβ
