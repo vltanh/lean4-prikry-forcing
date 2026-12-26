@@ -115,15 +115,6 @@ theorem nLe_ext1 (hβ : IsOrd β) (hd : β ∈ dom D) (h : NLe D β p q) (hy : F
       exact h6 γ h8 fun h => hγb (mem_union.2 (.inl h))
     · exact (hγb (mem_union.2 (.inr (by simp)))).elim
 
-/-- The relation of tails is transitive. -/
-theorem tailLe_trans (hα : IsOrd α) (h : TailLe D β p q) (h' : TailLe D β q r) (hpq : NLe D α p q)
-    (hr : IsCond D α r) : TailLe D β p r := fun γ hγ hγβ => by
-  obtain ⟨h1, h2⟩ := h' γ hγ hγβ
-  obtain ⟨h3, h4⟩ := h γ h1 hγβ
-  have hI := hD.iterand γ (hr.2.1 γ hγ).2
-  exact ⟨h3, hI.trans_S _ _ _ _ h4 (hI.mono_S _ _ _ _ h2
-    (hpq.rst (hα.1 γ (hr.2.1 γ hγ).1) (hα.mem (hr.2.1 γ hγ).1)))⟩
-
 end NSData
 
 /-- Some tail that is a direct extension of the tail of `p` leads from `w ∈ P_β` into `K`. -/
