@@ -19,6 +19,8 @@ public import PrikryForcing.Nonstationary.PrikryProperty
 public import PrikryForcing.Nonstationary.Restriction
 public import PrikryForcing.Nonstationary.TwoStep
 public import PrikryForcing.Ultrapower.Collapse
+public import PrikryForcing.Ultrapower.Covers
+public import PrikryForcing.Ultrapower.Factor
 public import PrikryForcing.Ultrapower.NormalMeasure
 
 /-!

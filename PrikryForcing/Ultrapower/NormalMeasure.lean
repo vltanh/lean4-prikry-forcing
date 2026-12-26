@@ -340,21 +340,29 @@ theorem repl_uval_eq (f : V) : repl X (fun x => uval U κ X (app f x)) =
       (hU.ae_mono (by prove_def) (by prove_def) hg fun s _ hs => (mem_repl).1 hs)
     exact ⟨x, hx, (hU.uval_eq_iff hω).2 h⟩
 
+omit hU hω in
+/-- A nonempty set of size at most that of `X` whose elements are in the collapsed ultrapower is a
+family indexed by `X`. -/
+theorem exists_family {y : V} (hy : ∀ z, z ∈ y → InUlt U κ X z) (h : y ≼ᶜ X) (h0 : ∃ a, a ∈ y) :
+    ∃ f, y = repl X fun x => uval U κ X (app f x) := by
+  obtain ⟨a, ha⟩ := h0
+  obtain ⟨e, he, he'⟩ := exists_surj_of_leC h ha
+  obtain ⟨f, -, hf⟩ := exists_fn (R := fun x f => app e x = uval U κ X f) X fun x hx =>
+    hy _ (he.app_mem hx)
+  refine ⟨f, ext fun z => ?_⟩
+  rw [mem_repl]
+  constructor
+  · intro hz
+    obtain ⟨x, hx, rfl⟩ := he' z hz
+    exact ⟨x, hx, hf x hx⟩
+  · rintro ⟨x, hx, rfl⟩
+    rw [← hf x hx]; exact he.app_mem hx
+
 /-- The collapsed ultrapower contains each of its subsets of size at most that of `X`. -/
 theorem inUlt_of_leC {y : V} (hy : ∀ z, z ∈ y → InUlt U κ X z) (h : y ≼ᶜ X) : InUlt U κ X y := by
   by_cases h0 : ∃ a, a ∈ y
-  · obtain ⟨a, ha⟩ := h0
-    obtain ⟨e, he, he'⟩ := exists_surj_of_leC h ha
-    obtain ⟨f, -, hf⟩ := exists_fn (R := fun x f => app e x = uval U κ X f) X fun x hx =>
-      hy _ (he.app_mem hx)
-    rw [show y = repl X (fun x => uval U κ X (app f x)) from ext fun z => by
-      rw [mem_repl]
-      constructor
-      · intro hz
-        obtain ⟨x, hx, rfl⟩ := he' z hz
-        exact ⟨x, hx, hf x hx⟩
-      · rintro ⟨x, hx, rfl⟩
-        rw [← hf x hx]; exact he.app_mem hx, hU.repl_uval_eq hω f]
+  · obtain ⟨f, hf⟩ := exists_family hy h h0
+    rw [hf, hU.repl_uval_eq hω f]
     exact inUlt_ucl _
   · rw [show y = ∅ from eq_empty_iff.2 fun z hz => h0 ⟨z, hz⟩]
     exact hU.inUlt_of_isOrd hω isOrd_empty
@@ -364,6 +372,12 @@ theorem inUlt_of_isTrans {t : V} (ht : IsTrans t) (h : t ≼ᶜ X) : InUlt U κ 
   refine hU.inUlt_of_leC hω (fun z hz => ?_) h
   refine mem_induction (P := fun z => z ∈ t → InUlt U κ X z) (by prove_def) (fun z ih hz => ?_) z hz
   exact hU.inUlt_of_leC hω (fun w hw => ih w hw (ht z hz w hw)) ((leC_of_subset (ht z hz)).trans h)
+
+/-- The collapsed ultrapower contains the sets whose transitive closure has size at most that of
+`X`. -/
+theorem inUlt_of_tc {y : V} (h : tc y ≼ᶜ X) : InUlt U κ X y :=
+  hU.inUlt_of_leC hω (fun _ hz => hU.inUlt_of_mem hω (hU.inUlt_of_isTrans hω (isTrans_tc y) h)
+    (subset_tc y _ hz)) ((leC_of_subset (subset_tc y)).trans h)
 
 /-! ### The critical point -/
 
