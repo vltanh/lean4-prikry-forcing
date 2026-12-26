@@ -279,6 +279,56 @@ theorem mem_jm {x z : V} :
     z ∈ jm U κ X x ↔ ∃ g, (AEs U κ X fun s => app g s ∈ x) ∧ z = uval U κ X g :=
   hU.mem_ucl hω (by prove_def)
 
+/-- The value of a uniformly definable operation in the ultrapower. -/
+theorem cl_op {F : ∀ A : ZModel.{u}, (Fin n → A) → A} (hF : UT F) (f : Fin n → V)
+    (hd : DT fun c : Fin 1 → V => F ⟨V⟩ fun i => app (f i) (c 0) := by prove_def) :
+    F ⟨hU.Ult hω⟩ (fun i => hU.cl hω (f i)) =
+      hU.cl hω (lam (Pk κ X) fun s => F ⟨V⟩ fun i => app (f i) s) := by
+  have h := (hU.los hω hF (Fin.snoc f (lam (Pk κ X) fun s => F ⟨V⟩ fun i => app (f i) s))).2 (by
+    have hd' : ∀ {m : ℕ} {g : (Fin m → V) → V}, DT g →
+        DT fun c => F ⟨V⟩ fun i => app (f i) (g c) := fun hg =>
+      hd.subst (t := fun _ => _) fun _ => hg
+    have h1 : AEs U κ X fun s => app (lam (Pk κ X) fun s => F ⟨V⟩ fun i => app (f i) s) s =
+        F ⟨V⟩ fun i => app (f i) s :=
+      hU.ae_of_forall (by prove_def) fun s hs => app_lam hs hd
+    refine (congrArg (AEs U κ X) (funext fun s => ?_)).mp h1
+    simp [Fin.init_def])
+  simpa [Fin.init_def] using h.symm
+
+/-- The embedding commutes with uniformly definable operations. -/
+theorem j_op {F : ∀ A : ZModel.{u}, (Fin n → A) → A} (hF : UT F) (v : Fin n → V) :
+    F ⟨hU.Ult hω⟩ (fun i => hU.j hω (v i)) = hU.j hω (F ⟨V⟩ v) := by
+  have h := (hU.j_iff hω hF (Fin.snoc v (F ⟨V⟩ v))).2 (by simp [Fin.init_def])
+  simpa [Fin.init_def] using h.symm
+
+theorem jm_app (f x : V) : jm U κ X (app f x) = app (jm U κ X f) (jm U κ X x) := by
+  rw [← hU.emb_j hω, ← hU.emb_j hω, ← hU.emb_j hω, ← EndEmb.map_app]
+  exact congrArg _ (hU.j_op hω (F := fun _ c => app (c 0) (c 1)) (by prove_up) ![f, x]).symm
+
+theorem jm_rst (f x : V) : jm U κ X (rst f x) = rst (jm U κ X f) (jm U κ X x) := by
+  rw [← hU.emb_j hω, ← hU.emb_j hω, ← hU.emb_j hω, ← EndEmb.map_rst]
+  exact congrArg _ (hU.j_op hω (F := fun _ c => rst (c 0) (c 1)) (by prove_up) ![f, x]).symm
+
+theorem jm_succ (x : V) : jm U κ X (succ x) = succ (jm U κ X x) := by
+  rw [← hU.emb_j hω, ← hU.emb_j hω, ← EndEmb.map_succ]
+  exact congrArg _ (hU.j_op hω (F := fun _ c => succ (c 0)) (by prove_up) ![x]).symm
+
+theorem isFn_jm {f x : V} (h : IsFn f x) : IsFn (jm U κ X f) (jm U κ X x) := by
+  rw [← hU.emb_j hω, ← hU.emb_j hω]
+  have h1 := (hU.j_iff hω (P := fun _ c => IsFn (c 0) (c 1)) (by prove_up) ![f, x]).2 h
+  exact ((hU.emb hω).isFunc_iff.2 (h1.isFunc fun a ha =>
+    mem_ran.2 ⟨a, IsFunc.opair_app_mem h1 ha⟩)).isFn
+
+/-- The value of a function of the ultrapower at one of its elements. -/
+theorem app_uval (f g : V) :
+    app (uval U κ X f) (uval U κ X g) = ucl U κ X fun s => app (app f s) (app g s) := by
+  rw [← hU.emb_cl hω, ← hU.emb_cl hω, ← EndEmb.map_app, ucl, ← hU.emb_cl hω]
+  exact congrArg _ (hU.cl_op hω (F := fun _ c => app (c 0) (c 1)) (by prove_up) ![f, g])
+
+theorem dom_uval (f : V) : dom (uval U κ X f) = ucl U κ X fun s => dom (app f s) := by
+  rw [← hU.emb_cl hω, ← EndEmb.map_dom, ucl, ← hU.emb_cl hω]
+  exact congrArg _ (hU.cl_op hω (F := fun _ c => dom (c 0)) (by prove_up) ![f])
+
 theorem isOrd_jm {α : V} (hα : IsOrd α) : IsOrd (jm U κ X α) := by
   rw [← hU.emb_j hω, EndEmb.isOrd_iff]
   exact (hU.j_iff hω (P := fun _ c => IsOrd (c 0)) (by prove_up) ![α]).2 hα
@@ -341,27 +391,30 @@ theorem repl_uval_eq (f : V) : repl X (fun x => uval U κ X (app f x)) =
     exact ⟨x, hx, (hU.uval_eq_iff hω).2 h⟩
 
 omit hU hω in
-/-- A nonempty set of size at most that of `X` whose elements are in the collapsed ultrapower is a
-family indexed by `X`. -/
-theorem exists_family {y : V} (hy : ∀ z, z ∈ y → InUlt U κ X z) (h : y ≼ᶜ X) (h0 : ∃ a, a ∈ y) :
-    ∃ f, y = repl X fun x => uval U κ X (app f x) := by
+/-- A nonempty set of size at most that of `X`, whose elements are represented by functions with the
+property `Q`, is a family indexed by `X` of such elements. -/
+theorem exists_family {Q : V → Prop} (hQ : DP fun c : Fin 1 → V => Q (c 0)) {y : V}
+    (hy : ∀ z, z ∈ y → ∃ f, Q f ∧ z = uval U κ X f) (h : y ≼ᶜ X) (h0 : ∃ a, a ∈ y) :
+    ∃ f, (∀ x, x ∈ X → Q (app f x)) ∧ y = repl X fun x => uval U κ X (app f x) := by
+  have hQ' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DP fun c => Q (f c) := fun hf => DP.comp₁ hQ hf
   obtain ⟨a, ha⟩ := h0
   obtain ⟨e, he, he'⟩ := exists_surj_of_leC h ha
-  obtain ⟨f, -, hf⟩ := exists_fn (R := fun x f => app e x = uval U κ X f) X fun x hx =>
+  obtain ⟨f, -, hf⟩ := exists_fn (R := fun x f => Q f ∧ app e x = uval U κ X f) X fun x hx =>
     hy _ (he.app_mem hx)
-  refine ⟨f, ext fun z => ?_⟩
+  refine ⟨f, fun x hx => (hf x hx).1, ext fun z => ?_⟩
   rw [mem_repl]
   constructor
   · intro hz
     obtain ⟨x, hx, rfl⟩ := he' z hz
-    exact ⟨x, hx, hf x hx⟩
+    exact ⟨x, hx, (hf x hx).2⟩
   · rintro ⟨x, hx, rfl⟩
-    rw [← hf x hx]; exact he.app_mem hx
+    rw [← (hf x hx).2]; exact he.app_mem hx
 
 /-- The collapsed ultrapower contains each of its subsets of size at most that of `X`. -/
 theorem inUlt_of_leC {y : V} (hy : ∀ z, z ∈ y → InUlt U κ X z) (h : y ≼ᶜ X) : InUlt U κ X y := by
   by_cases h0 : ∃ a, a ∈ y
-  · obtain ⟨f, hf⟩ := exists_family hy h h0
+  · obtain ⟨f, -, hf⟩ := exists_family (Q := fun _ => True) (by prove_def)
+      (fun z hz => let ⟨f, hf⟩ := hy z hz; ⟨f, trivial, hf⟩) h h0
     rw [hf, hU.repl_uval_eq hω f]
     exact inUlt_ucl _
   · rw [show y = ∅ from eq_empty_iff.2 fun z hz => h0 ⟨z, hz⟩]
@@ -396,6 +449,29 @@ theorem jm_eq_self {x : V} (hx : x ∈ Vs κ) : jm U κ X x = x := by
 
 theorem jm_eq_self_of_mem {α : V} (hα : α ∈ κ) : jm U κ X α = α :=
   hU.jm_eq_self hω hκ ((mem_Vs hκ.1.1.1).2 (by rwa [rk_ord (hκ.1.1.1.mem hα)]))
+
+/-- The sets of hereditary size at most that of `X` are represented by functions into `Vs κ`. -/
+theorem exists_uval_Vs {y : V} (h : tc y ≼ᶜ X) :
+    ∃ f, (∀ s, s ∈ Pk κ X → app f s ∈ Vs κ) ∧ y = uval U κ X f := by
+  refine mem_induction (P := fun y => tc y ≼ᶜ X →
+    ∃ f, (∀ s, s ∈ Pk κ X → app f s ∈ Vs κ) ∧ y = uval U κ X f) (by prove_def)
+    (fun y ih h => ?_) y h
+  have h0V : ∅ ∈ Vs κ := ord_mem_Vs hκ.1.1 (empty_mem_lim hκ.1.1)
+  by_cases h0 : ∃ a, a ∈ y
+  · obtain ⟨f, hf, hy⟩ := exists_family (U := U) (κ := κ)
+      (Q := fun f => ∀ s, s ∈ Pk κ X → app f s ∈ Vs κ) (by prove_def)
+      (fun z hz => ih z hz ((leC_of_subset (tc_mono (subset_tc y _ hz))).trans h))
+      ((leC_of_subset (subset_tc y)).trans h) h0
+    refine ⟨lam (Pk κ X) fun s => repl s fun x => app (app f x) s, fun s hs => ?_, ?_⟩
+    · obtain ⟨h1, h2⟩ := mem_Pk.1 hs
+      rw [app_lam hs]
+      refine hκ.smallCard.mem_Vs (SmallCard.repl (by prove_def) h2) fun z hz => ?_
+      obtain ⟨x, hx, rfl⟩ := (mem_repl).1 hz
+      exact hf x (h1 x hx) s hs
+    · rw [hy]; exact hU.repl_uval_eq hω f
+  · have hy : y = ∅ := eq_empty_iff.2 fun z hz => h0 ⟨z, hz⟩
+    refine ⟨lam (Pk κ X) fun _ => ∅, fun s hs => by rwa [app_lam hs], ?_⟩
+    rw [hy]; exact (hU.jm_eq_self hω hκ h0V).symm
 
 variable (hX : κ ⊆ X)
 

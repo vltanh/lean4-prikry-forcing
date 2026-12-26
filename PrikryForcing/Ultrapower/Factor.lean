@@ -115,8 +115,11 @@ theorem uval_pull (h : tc (uval (SetModel.traceM D κ Y X) κ X f) ≼ᶜ X) :
       ih _ hg ((leC_of_subset (tc_mono (subset_tc z _ hg))).trans hz) g rfl
     by_cases h0 : ∃ a, a ∈ z
     · -- `z` is a family of sets represented by the functions `g(x)`
-      obtain ⟨g, hg⟩ := exists_family (U := SetModel.traceM D κ Y X) (κ := κ) (y := z)
-        (fun w hw => by rw [hf] at hw; exact hW.inUlt_of_mem hω ⟨f, rfl⟩ hw)
+      obtain ⟨g, -, hg⟩ := exists_family (U := SetModel.traceM D κ Y X) (κ := κ) (y := z)
+        (Q := fun _ => True) (by prove_def) (fun w hw => by
+          rw [hf] at hw
+          obtain ⟨k, hk⟩ := hW.inUlt_of_mem hω ⟨f, rfl⟩ hw
+          exact ⟨k, trivial, hk⟩)
         ((leC_of_subset (subset_tc z)).trans hz) h0
       have h1 : AEs D κ Y fun s => app f (s ∩ X) =
           repl (s ∩ X) fun x => app (app g x) (s ∩ X) := by
