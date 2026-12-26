@@ -60,6 +60,14 @@ theorem mem_nam : x ∈ nam D β ↔ ∃ p y, FS D β p x y := by
   simp only [nam, mem_dom, mem_ran, FS]
   exact exists_comm
 
+/-- There are no names of conditions at a stage that is not active. -/
+theorem nam_eq_empty (h : β ∉ dom D) : nam D β = ∅ := eq_empty_iff.2 fun x hx => by
+  obtain ⟨p, y, h1⟩ := mem_nam.1 hx
+  rw [FS, app_eq_empty h, psnd] at h1
+  obtain ⟨z, hz, -⟩ := mem_sUnion.1 h1
+  obtain ⟨w, hw, -⟩ := mem_sUnion.1 ((mem_sep).1 hz).1
+  exact notMem_empty w hw
+
 /-- The set `s` is not stationary in any inaccessible cardinal `β ⊆ α`. -/
 def NonstatSupp (α s : V) : Prop :=
   ∀ β, IsInacc β → β ⊆ α → ∃ C, IsClub β C ∧ ∀ ξ, ξ ∈ C → ξ ∉ s

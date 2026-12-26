@@ -98,6 +98,13 @@ structure IsStarName (ℚ : ForcingNotion V) (A R S θ : V) : Prop where
   /-- Direct extensions are extensions. -/
   le_of_star : ∀ (H : Generic ℚ) x y, Le (H.val A) (H.val S) x y → Le (H.val A) (H.val R) x y
 
+/-- The forcing notion of the extension `V[H]` that is the value of the names. -/
+noncomputable def IsStarName.forcing {ℚ : ForcingNotion V} {A R S θ : V}
+    (h : IsStarName ℚ A R S θ) (H : Generic ℚ) : ForcingNotion H.Ext where
+  P := H.val A
+  R := H.val R
+  isPoset := h.poset H
+
 end ZF
 
 section ZFC

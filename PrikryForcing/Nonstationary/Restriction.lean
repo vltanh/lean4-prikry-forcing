@@ -11,7 +11,7 @@ Let `G` be a generic filter on the iteration `P_α` with nonstationary support.
 
 * `NSData.restrict G`: the elements of `G` in `P_β` form a generic filter `G_β` on `P_β`, for `β ⊆ α`.
 * `NSData.exists_restrict_emb`: the extension `V[G_β]` embeds in `V[G]`, over `V`.
-* `NSData.stageGeneric`: if the iterand at `β` is given by the names `A`, `R`, `S`, then the values of
+* `NSData.stageGeneric`: if the iterand at `β` is given by names (`IsStage`), then the values of
   the names `p β`, `p ∈ G`, generate a generic filter on the value of `A` in `V[G_β]`.
 -/
 
@@ -150,21 +150,27 @@ theorem exists_value (hα : IsOrd α) (hβ : β ∈ α) (hβD : β ∈ dom D) (h
 
 end NSData
 
+/-- The iterand at the stage `β` is given by the names `A`, `R`, `S` of a set of conditions of rank less
+than `θ`, its order and its direct extension order. -/
+structure IsStage (hD : NSData D) (hβ : IsOrd β) (A R S θ : V) : Prop where
+  /-- The names are forced to be a forcing notion with a direct extension order. -/
+  star : IsStarName (nsForcing D β hD hβ) A R S θ
+  /-- The first relation at `β` is the forcing relation of the order. -/
+  le : pfst (app D β) = leRel (nsP D β) (nsR D β) A R (nmL (nsP D β) θ)
+  /-- The second relation at `β` is the forcing relation of the direct extension order. -/
+  star_le : psnd (app D β) = leRel (nsP D β) (nsR D β) A S (nmL (nsP D β) θ)
+
 namespace NSData
 
 variable [Countable V] {hD : NSData D} {hα : IsOrd α} (G : Generic (nsForcing D α hD hα))
   (hβ : β ∈ α) (hβD : β ∈ dom D)
-  (hN : IsStarName (nsForcing D β hD (hα.mem hβ)) A R S θ)
-  (hL : pfst (app D β) = leRel (nsP D β) (nsR D β) A R (nmL (nsP D β) θ))
-  (hS : psnd (app D β) = leRel (nsP D β) (nsR D β) A S (nmL (nsP D β) θ))
+  (hN : IsStage hD (hα.mem hβ) A R S θ)
 
 /-- The forcing notion of `V[G_β]` given by the iterand at `β`. -/
-noncomputable def stageForcing : ForcingNotion (restrict G (hα.mem hβ) (hα.1 β hβ)).Ext where
-  P := (restrict G (hα.mem hβ) (hα.1 β hβ)).val A
-  R := (restrict G (hα.mem hβ) (hα.1 β hβ)).val R
-  isPoset := hN.poset _
+noncomputable def stageForcing : ForcingNotion (restrict G (hα.mem hβ) (hα.1 β hβ)).Ext :=
+  hN.star.forcing (restrict G (hα.mem hβ) (hα.1 β hβ))
 
-include hβD hL hS
+include hβD
 
 /-- The values of the names `p β`, for the elements `p` of a generic filter on `P_α`, generate a
 generic filter on the iterand at `β`. -/
@@ -173,7 +179,7 @@ def stageGeneric : Generic (stageForcing G hβ hN) where
     ((restrict G (hα.mem hβ) (hα.1 β hβ)).val R)
     ((restrict G (hα.mem hβ) (hα.1 β hβ)).val (app p β)) x}
   mem_P := fun ⟨_, _, _, h⟩ => h.2.1
-  up := fun ⟨p, hp, h1, h2⟩ h => ⟨p, hp, h1, (hN.poset _).trans h2 h⟩
+  up := fun ⟨p, hp, h1, h2⟩ h => ⟨p, hp, h1, (hN.star.poset _).trans h2 h⟩
   dir := fun {x y} ⟨p, hp, h1, h2⟩ ⟨q, hq, h3, h4⟩ => by
     obtain ⟨r, hr, h5, h6⟩ := G.dir hp hq
     have hle : ∀ p, NLe D α r p → β ∈ dom p → β ∈ dom r ∧
@@ -182,13 +188,13 @@ def stageGeneric : Generic (stageForcing G hβ hN) where
           ((restrict G (hα.mem hβ) (hα.1 β hβ)).val (app r β))
           ((restrict G (hα.mem hβ) (hα.1 β hβ)).val (app p β)) := fun p h hp => by
       obtain ⟨h7, h8⟩ := (nLe_iff.1 h).2.2.1 β hp
-      rw [FL, hL] at h8
+      rw [FL, hN.le] at h8
       exact ⟨h7, (mem_leRel (ℚ := nsForcing D β hD (hα.mem hβ)) |>.1 h8).2.2.2 _
         (rst_mem_restrict G hr)⟩
     obtain ⟨h7, h8⟩ := hle p h5 h1
     obtain ⟨-, h9⟩ := hle q h6 h3
-    exact ⟨_, ⟨r, hr, h7, (hN.poset _).refl h8.1⟩, (hN.poset _).trans h8 h2,
-      (hN.poset _).trans h9 h4⟩
+    exact ⟨_, ⟨r, hr, h7, (hN.star.poset _).refl h8.1⟩, (hN.star.poset _).trans h8 h2,
+      (hN.star.poset _).trans h9 h4⟩
   meets E hE := by
     obtain ⟨e, rfl⟩ := (restrict G (hα.mem hβ) (hα.1 β hβ)).val_surjective E
     have hQ : UP.{u} fun _ (c : Fin 3 → _) =>
@@ -213,15 +219,15 @@ def stageGeneric : Generic (stageForcing G hβ hN) where
               (hz _ (mem_nsP.2 hpu.left)) fun h' => (h h').elim
             exact ⟨q, h1, h2, h3⟩
         have h3 := hp₁.left.2.2.2 β h2
-        rw [FS, hS] at h3
+        rw [FS, hN.star_le] at h3
         obtain ⟨hxN, -, h4, h5⟩ := mem_leRel (ℚ := nsForcing D β hD (hα.mem hβ)) |>.1 h3
         obtain ⟨y, hyN, h6⟩ := hQ'.exists_full (ℚ := nsForcing D β hD (hα.mem hβ))
-            (p := rst p₁ β) hN.ord ![A, R, e, app p₁ β] fun H hH => by
+            (p := rst p₁ β) hN.star.ord ![A, R, e, app p₁ β] fun H hH => by
           have hu₀H : u₀ ∈ H := H.up hH (h1 ▸ hpu)
           obtain ⟨d, hd, h6⟩ := h0 H hu₀H _ (h5 H hH).1
-          exact ⟨d, hN.rank H d h6.1, hd, h6⟩
+          exact ⟨d, hN.star.rank H d h6.1, hd, h6⟩
         have hyL : FL D β (rst p₁ β) y (app p₁ β) := by
-          rw [FL, hL]
+          rw [FL, hN.le]
           exact mem_leRel (ℚ := nsForcing D β hD (hα.mem hβ)) |>.2
             ⟨hyN, hxN, h4, fun H hH => (h6 H hH).2⟩
         obtain ⟨q, hq, h7, h8, h9⟩ := hD.exists_value hα hβ hβD hp₁.left
@@ -233,10 +239,10 @@ def stageGeneric : Generic (stageForcing G hβ hN) where
     have h3 := (up_mem.forced_iff (ℚ := nsForcing D β hD (hα.mem hβ)) |>.1 h2).2
       (restrict G (hα.mem hβ) (hα.1 β hβ)) (rst_mem_restrict G hp)
     have h4 := (mem_nsP.1 (G.mem_P hp)).2.2.2 β h1
-    rw [FS, hS] at h4
+    rw [FS, hN.star_le] at h4
     have h5 := (mem_leRel (ℚ := nsForcing D β hD (hα.mem hβ)) |>.1 h4).2.2.2
       (restrict G (hα.mem hβ) (hα.1 β hβ)) (rst_mem_restrict G hp)
-    exact ⟨_, h3, p, hp, h1, (hN.poset _).refl h5.1⟩
+    exact ⟨_, h3, p, hp, h1, (hN.star.poset _).refl h5.1⟩
 
 end NSData
 

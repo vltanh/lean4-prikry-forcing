@@ -182,13 +182,7 @@ theorem nsP_mem_Vs (hγ : IsInacc γ) (hβ : β ∈ γ) : nsP D β ∈ Vs γ := 
     obtain ⟨δ, hδ, rfl⟩ := (mem_repl).1 hz
     by_cases h : δ ∈ dom D
     · exact hD.small δ h γ hγ (hO.trans hδ hβ)
-    · have : nam D δ = ∅ := eq_empty_iff.2 fun x hx => by
-        obtain ⟨p, y, h1⟩ := mem_nam.1 hx
-        rw [FS, app_eq_empty h, psnd] at h1
-        obtain ⟨z, hz, -⟩ := mem_sUnion.1 h1
-        obtain ⟨w, hw, -⟩ := mem_sUnion.1 ((mem_sep).1 hz).1
-        exact notMem_empty w hw
-      rw [this]
+    · rw [nam_eq_empty h]
       exact ord_mem_Vs hl (hO.trans empty_mem_omega hγ.2.1)
   exact hs _ _ (power_mem_Vs hl (prod_mem_Vs hl (ord_mem_Vs hl hβ) (sUnion_mem_Vs hl h1)))
     fun p hp => ((mem_sep).1 hp).1
