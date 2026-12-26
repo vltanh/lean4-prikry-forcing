@@ -1,6 +1,6 @@
 module
 
-public import SetModel.Forcing.ExtensionZFC
+public import PrikryForcing.Nonstationary.Construction
 public import PrikryForcing.Nonstationary.Cover
 
 /-!
@@ -29,13 +29,6 @@ namespace SetModel
 universe u
 
 variable {V : Type u} [L.Structure V] {D E X Y α β μ p q : V} [IsZFC V]
-
-variable (D α) in
-/-- The iteration of length `α` as a forcing notion. -/
-noncomputable def nsForcing (hD : NSData D) (hα : IsOrd α) : ForcingNotion V where
-  P := nsP D α
-  R := nsR D α
-  isPoset := hD.isPoset hα
 
 namespace NSClosed
 

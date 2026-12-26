@@ -160,6 +160,32 @@ structure IsIterand (P R L S : V) : Prop where
     ∃ z, (∀ p, p ∈ P → opair p (opair z z) ∈ S) ∧
       ∀ p x, opair p x ∈ B → opair p (opair z x) ∈ S ∧ opair p (opair x z) ∈ S
 
+@[defn] protected theorem DP.isIterand {f g h k : (Fin n → V) → V} (hf : DT f) (hg : DT g)
+    (hh : DT h) (hk : DT k) : DP fun c => IsIterand (f c) (g c) (h c) (k c) := by
+  refine (by prove_def : DP fun c =>
+    (∀ p x y : V, opair p (opair x y) ∈ h c →
+      p ∈ f c ∧ opair p (opair x x) ∈ k c ∧ opair p (opair y y) ∈ k c) ∧
+    (∀ p x y : V, opair p (opair x y) ∈ k c → opair p (opair x y) ∈ h c) ∧
+    (∀ p q x y : V, opair p (opair x y) ∈ h c → Le (f c) (g c) q p → opair q (opair x y) ∈ h c) ∧
+    (∀ p q x y : V, opair p (opair x y) ∈ k c → Le (f c) (g c) q p → opair q (opair x y) ∈ k c) ∧
+    (∀ p x y : V, p ∈ f c → (∀ q, Le (f c) (g c) q p → ∃ r, Le (f c) (g c) r q ∧
+      opair r (opair x y) ∈ h c) → opair p (opair x y) ∈ h c) ∧
+    (∀ p x y : V, p ∈ f c → (∀ q, Le (f c) (g c) q p → ∃ r, Le (f c) (g c) r q ∧
+      opair r (opair x y) ∈ k c) → opair p (opair x y) ∈ k c) ∧
+    (∀ p x y z : V, opair p (opair x y) ∈ h c → opair p (opair y z) ∈ h c →
+      opair p (opair x z) ∈ h c) ∧
+    (∀ p x y z : V, opair p (opair x y) ∈ k c → opair p (opair y z) ∈ k c →
+      opair p (opair x z) ∈ k c) ∧
+    ∀ B : V, (∀ p x, opair p x ∈ B → opair p (opair x x) ∈ k c) →
+      (∀ p q r x y, opair p x ∈ B → opair q y ∈ B → Le (f c) (g c) r p → Le (f c) (g c) r q →
+        x = y) →
+      ∃ z, (∀ p, p ∈ f c → opair p (opair z z) ∈ k c) ∧
+        ∀ p x, opair p x ∈ B → opair p (opair z x) ∈ k c ∧ opair p (opair x z) ∈ k c).congr
+    fun c => ⟨fun h => ?_, fun h => ?_⟩
+  · exact ⟨h.1, h.2, h.3, h.4, h.5, h.6, h.7, h.8, h.9⟩
+  · obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h
+    exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
+
 /-- The data of an iteration with nonstationary support: the active stages are inaccessible, and the
 names of the conditions of the iterand at `β` are in `V_γ` for all inaccessible `γ` above `β`. -/
 structure NSData (D : V) : Prop where
