@@ -18,10 +18,12 @@ public import PrikryForcing.Nonstationary.PreservesCards
 public import PrikryForcing.Nonstationary.PrikryProperty
 public import PrikryForcing.Nonstationary.Restriction
 public import PrikryForcing.Nonstationary.TwoStep
+public import PrikryForcing.Ultrapower.Collapse
+public import PrikryForcing.Ultrapower.NormalMeasure
 
 /-!
 # Prikry-type forcing
 
-The library of the package: posets with a direct extension order, and iterations of Prikry-type
-forcings with nonstationary support.
+The library of the package: posets with a direct extension order, iterations of Prikry-type forcings
+with nonstationary support, and ultrapowers by normal measures.
 -/
