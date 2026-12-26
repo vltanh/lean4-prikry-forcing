@@ -7,8 +7,8 @@ public import PrikryForcing.Basic.PrikryType
 # Names of elements of the ground model
 
 A name of an element of the ground model is given by the set `F` of the pairs `(r, ξ)` such that `r`
-forces `ξ` to be a value of the name (`IsEval`); `EvalIn P R F X q` says that `q` forces some element
-of `X` to be a value.
+forces `ξ` to be a value of the name (`IsEval`); `EvalIn P R F X q` says that `q` forces some
+element of `X` to be a value.
 
 * `Generic.exists_eval`: a function of the generic extension between sets of the ground model is
   given by a function `F` of the ground model whose values are such names.
@@ -71,9 +71,9 @@ theorem exists_of_evalIn (h : EvalIn ℙ.P ℙ.R F X q) (hq : q ∈ G) :
       exact ⟨s, h1, ξ, h2⟩
   exact ⟨s, ξ, hs, h1⟩
 
-/-- For an element `f` of the generic extension, the relation `(i, y) ∈ f` between elements `i`, `y` of
-the ground model is given by a definable relation between `i`, `y` and the conditions in the generic
-filter. -/
+/-- For an element `f` of the generic extension, the relation `(i, y) ∈ f` between elements `i`, `y`
+of the ground model is given by a definable relation between `i`, `y` and the conditions in the
+generic filter. -/
 theorem exists_forces_opair (f : G.Ext) : ∃ F : V → V → V → Prop,
     (DP fun c : Fin 3 → V => F (c 0) (c 1) (c 2)) ∧
     (∀ q i y, F q i y → q ∈ ℙ.P) ∧ (∀ q r i y, F q i y → Le ℙ.P ℙ.R r q → F r i y) ∧

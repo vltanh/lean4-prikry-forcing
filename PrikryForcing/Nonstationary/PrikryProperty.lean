@@ -10,11 +10,11 @@ then so does the iteration (`NSData.prikryProp`). In terms of the forcing langua
 has a direct extension that decides a given sentence (`NSData.exists_decides`).
 
 Let `K` be an open set of conditions of `P_α` that is determined by dense subsets of the iterations
-`P_{β + 1}`, and `p` a condition without a direct extension in `K`. By recursion on the support of `p` one chooses direct extensions
-`p* β ≤* p β` such that no extension of `p* ↾ β` has a tail that is a direct extension of the tail of
-`p` and leads into `K`. At `β + 1` the Prikry property of the iterand at `β` applies. At a limit
-stage `β` an extension of `p* ↾ β` is a direct extension from some stage below `β` on. For `β = α` no
-extension of `p*` is in `K` (`NSData.exists_avoid`).
+`P_{β + 1}`, and `p` a condition without a direct extension in `K`. By recursion on the support of
+`p` one chooses direct extensions `p* β ≤* p β` such that no extension of `p* ↾ β` has a tail that
+is a direct extension of the tail of `p` and leads into `K`. At `β + 1` the Prikry property of the
+iterand at `β` applies. At a limit stage `β` an extension of `p* ↾ β` is a direct extension from
+some stage below `β` on. For `β = α` no extension of `p*` is in `K` (`NSData.exists_avoid`).
 -/
 
 @[expose] public section
@@ -37,7 +37,8 @@ variable [IsZF V]
 open set, each name `x` of a condition has a direct extension `y` such that `E` is dense below `y`,
 whenever some element of `E` extends `y`. -/
 def IterandPrikry (P R L S : V) : Prop :=
-  ∀ E : V, (∀ q q' x y : V, opair q x ∈ E → Le P R q' q → opair q' (opair y x) ∈ L → opair q' y ∈ E) →
+  ∀ E : V, (∀ q q' x y : V, opair q x ∈ E → Le P R q' q → opair q' (opair y x) ∈ L →
+      opair q' y ∈ E) →
     ∀ p x : V, opair p (opair x x) ∈ S → ∃ y : V, opair p (opair y x) ∈ S ∧
       ∀ q z : V, opair q z ∈ E → Le P R q p → opair q (opair z y) ∈ L →
         ∀ q' z' : V, Le P R q' q → opair q' (opair z' y) ∈ L →
@@ -153,8 +154,8 @@ variable (hD : NSData D)
 include hD
 
 /-- Let `K` be an open set of conditions that is determined by dense subsets of `P_{β + 1}`, for all
-`β` in the support of the condition `p`, and assume that `p` has no direct extension in `K`. Then `p`
-has a direct extension without extensions in `K`. -/
+`β` in the support of the condition `p`, and assume that `p` has no direct extension in `K`. Then
+`p` has a direct extension without extensions in `K`. -/
 theorem exists_avoid (hα : IsOrd α)
     (hQ : ∀ β, β ∈ α → β ∈ dom D →
       IterandPrikry (nsP D β) (nsR D β) (pfst (app D β)) (psnd (app D β)))

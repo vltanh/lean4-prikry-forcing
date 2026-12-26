@@ -1,0 +1,22 @@
+{
+  "challenge_module": "NonstationarySupport.Challenge",
+  "solution_module": "NonstationarySupport.Solution",
+  "theorem_names": [
+    "NonstationarySupportChallenge.exists_genExt",
+    "NonstationarySupportChallenge.genExt_unique",
+    "NonstationarySupportChallenge.isPoset",
+    "NonstationarySupportChallenge.prikryProp",
+    "NonstationarySupportChallenge.exists_fusion",
+    "NonstationarySupportChallenge.exists_small_cover",
+    "NonstationarySupportChallenge.isInacc_ext",
+    "NonstationarySupportChallenge.exists_club_subset",
+    "NonstationarySupportChallenge.statO_ext"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

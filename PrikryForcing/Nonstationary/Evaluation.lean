@@ -7,8 +7,8 @@ public import PrikryForcing.Nonstationary.PrikryProperty
 # Names of elements of the ground model
 
 Let `P_α` be an iteration with nonstationary support of forcings with the Prikry property, where `α`
-is a limit ordinal, and `κ` a regular cardinal, closed under products, such that the iterations `P_β`,
-`β < α`, have fewer than `κ` elements. If `α` is inaccessible, one can take `κ = α`.
+is a limit ordinal, and `κ` a regular cardinal, closed under products, such that the iterations
+`P_β`, `β < α`, have fewer than `κ` elements. If `α` is inaccessible, one can take `κ = α`.
 
 * `NSData.exists_small_cover`: every condition `p` has a direct extension `q` that forces such a
   name into a set `X` of the ground model with fewer than `κ` elements, and `q ↾ β = p ↾ β` for a
@@ -59,8 +59,8 @@ theorem evalIn_local (hκ : SmallCard κ) (hO : IsOrd α) (hβ : β ∈ α) (hs 
   obtain ⟨s, ξ, h4, h5, h6⟩ := (hg u (mem_nsP.2 hu.left)).2 h1 _ h3
   exact ⟨s, ξ, hP.trans h4 h2, (mem_bigU).2 ⟨u, mem_nsP.2 hu.left, h5⟩, h6⟩
 
-/-- **Small covers.** Let `α` be a limit ordinal and let the iterations `P_β`, `β < α`, have fewer than
-`κ` elements. Let `β < α`, and `F` a name of an element of the ground
+/-- **Small covers.** Let `α` be a limit ordinal and let the iterations `P_β`, `β < α`, have fewer
+than `κ` elements. Let `β < α`, and `F` a name of an element of the ground
 model. Every condition `p` has a direct extension `q` with `q ↾ β = p ↾ β` that forces `F` into a
 set with fewer than `κ` elements. -/
 theorem exists_small_cover (hκ : SmallCard κ) (hl : IsLim α)

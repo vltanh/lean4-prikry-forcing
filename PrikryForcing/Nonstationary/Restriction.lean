@@ -9,7 +9,8 @@ public import PrikryForcing.Nonstationary.OfNames
 
 Let `G` be a generic filter on the iteration `P_α` with nonstationary support.
 
-* `NSData.restrict G`: the elements of `G` in `P_β` form a generic filter `G_β` on `P_β`, for `β ⊆ α`.
+* `NSData.restrict G`: the elements of `G` in `P_β` form a generic filter `G_β` on `P_β`, for
+  `β ⊆ α`.
 * `NSData.exists_restrict_emb`: the extension `V[G_β]` embeds in `V[G]`, over `V`.
 * `NSData.stageGeneric`: if the iterand at `β` is given by names (`IsStage`), then the values of
   the names `p β`, `p ∈ G`, generate a generic filter on the value of `A` in `V[G_β]`.
@@ -111,9 +112,9 @@ variable (hD : NSData D)
 
 include hD
 
-/-- Let `β < α` be an active stage, `p` a condition of `P_α` and `y` a name that `p ↾ β` forces to be a
-condition of the iterand at `β` and to extend `p β`, if `β` is in the support of `p`. There is an
-extension of `p` with the same restriction to `β` and the value `y` at `β`. -/
+/-- Let `β < α` be an active stage, `p` a condition of `P_α` and `y` a name that `p ↾ β` forces to
+be a condition of the iterand at `β` and to extend `p β`, if `β` is in the support of `p`. There is
+an extension of `p` with the same restriction to `β` and the value `y` at `β`. -/
 theorem exists_value (hα : IsOrd α) (hβ : β ∈ α) (hβD : β ∈ dom D) (hp : IsCond D α p)
     (hy : FS D β (rst p β) y y) (hy' : β ∈ dom p → FL D β (rst p β) y (app p β)) :
     ∃ q, NLe D α q p ∧ rst q β = rst p β ∧ β ∈ dom q ∧ app q β = y := by
@@ -150,8 +151,8 @@ theorem exists_value (hα : IsOrd α) (hβ : β ∈ α) (hβD : β ∈ dom D) (h
 
 end NSData
 
-/-- The iterand at the stage `β` is given by the names `A`, `R`, `S` of a set of conditions of rank less
-than `θ`, its order and its direct extension order. -/
+/-- The iterand at the stage `β` is given by the names `A`, `R`, `S` of a set of conditions of rank
+less than `θ`, its order and its direct extension order. -/
 structure IsStage (hD : NSData D) (hβ : IsOrd β) (A R S θ : V) : Prop where
   /-- The names are forced to be a forcing notion with a direct extension order. -/
   star : IsStarName (nsForcing D β hD hβ) A R S θ

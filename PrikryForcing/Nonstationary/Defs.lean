@@ -159,9 +159,11 @@ structure IsIterand (P R L S : V) : Prop where
   dense_S : ∀ p x y : V, p ∈ P → (∀ q, Le P R q p → ∃ r, Le P R r q ∧ opair r (opair x y) ∈ S) →
     opair p (opair x y) ∈ S
   /-- The order is transitive. -/
-  trans_L : ∀ p x y z : V, opair p (opair x y) ∈ L → opair p (opair y z) ∈ L → opair p (opair x z) ∈ L
+  trans_L : ∀ p x y z : V, opair p (opair x y) ∈ L → opair p (opair y z) ∈ L →
+    opair p (opair x z) ∈ L
   /-- The direct extension order is transitive. -/
-  trans_S : ∀ p x y z : V, opair p (opair x y) ∈ S → opair p (opair y z) ∈ S → opair p (opair x z) ∈ S
+  trans_S : ∀ p x y z : V, opair p (opair x y) ∈ S → opair p (opair y z) ∈ S →
+    opair p (opair x z) ∈ S
   /-- Names of conditions can be mixed. -/
   mix : ∀ B : V, (∀ p x, opair p x ∈ B → opair p (opair x x) ∈ S) →
     (∀ p q r x y, opair p x ∈ B → opair q y ∈ B → Le P R r p → Le P R r q → x = y) →

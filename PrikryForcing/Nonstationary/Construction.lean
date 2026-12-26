@@ -6,8 +6,8 @@ public import PrikryForcing.Nonstationary.Mixing
 /-!
 # Construction of iterations
 
-* `nsP_rst`, `nsR_rst`, `nsS_rst`: the iteration of length `β` depends only on the data at the stages
-  below `β`.
+* `nsP_rst`, `nsR_rst`, `nsS_rst`: the iteration of length `β` depends only on the data at the
+  stages below `β`.
 * `exists_nsData`: the data of an iteration can be constructed by recursion on the stages. At each
   stage one chooses the data of an iterand for the iteration constructed so far.
 * `nsForcing D α`: the iteration of length `α` as a forcing notion.

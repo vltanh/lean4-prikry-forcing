@@ -1,7 +1,7 @@
 name = "PrikryForcing"
 version = "0.1.0"
 keywords = ["math", "set theory", "forcing", "large cardinals"]
-defaultTargets = ["PrikryForcing"]
+defaultTargets = ["PrikryForcing", "Palomar"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -22,3 +22,8 @@ rev = "v4.37.0-rc1"
 [[lean_lib]]
 name = "PrikryForcing"
 globs = ["PrikryForcing.*"]
+
+[[lean_lib]]
+name = "Palomar"
+srcDir = "palomar"
+roots = ["NonstationarySupport.Challenge", "NonstationarySupport.Solution"]

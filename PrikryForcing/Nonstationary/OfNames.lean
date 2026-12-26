@@ -7,10 +7,10 @@ public import PrikryForcing.Nonstationary.Closure
 /-!
 # Iterands given by names
 
-Let `A`, `R`, `S` be names, for a forcing notion `ℚ`, that are forced to be the set of conditions, the
-order and the direct extension order of a forcing notion whose conditions have rank less than `θ`
-(`IsStarName`). The relations "`p` forces `x ≤ y`" and "`p` forces `x ≤* y`" between the conditions
-`p` of `ℚ` and the names `x`, `y` in `nmL P θ` are the data of an iterand:
+Let `A`, `R`, `S` be names, for a forcing notion `ℚ`, that are forced to be the set of conditions,
+the order and the direct extension order of a forcing notion whose conditions have rank less than
+`θ` (`IsStarName`). The relations "`p` forces `x ≤ y`" and "`p` forces `x ≤* y`" between the
+conditions `p` of `ℚ` and the names `x`, `y` in `nmL P θ` are the data of an iterand:
 
 * `IsStarName.isIterand`: they satisfy `IsIterand`;
 * `IsStarName.iterandPrikry`: if the forcing notion is forced to have the Prikry property, they
@@ -75,8 +75,8 @@ variable [Countable V] {ℚ : ForcingNotion V}
 
 theorem mem_leRel : opair p (opair x y) ∈ leRel ℚ.P ℚ.R A B N ↔ x ∈ N ∧ y ∈ N ∧ p ∈ ℚ.P ∧
     ∀ H : Generic ℚ, p ∈ H → Le (H.val A) (H.val B) (H.val x) (H.val y) := by
-  rw [leRel, mem_sep, opair_mem_prod, opair_mem_prod, pfst_opair, psnd_opair, pfst_opair, psnd_opair,
-    up_le.forced_iff]
+  rw [leRel, mem_sep, opair_mem_prod, opair_mem_prod, pfst_opair, psnd_opair, pfst_opair,
+    psnd_opair, up_le.forced_iff]
   exact ⟨fun h => ⟨h.1.2.1, h.1.2.2, h.2⟩, fun h => ⟨⟨h.2.2.1, h.1, h.2.1⟩, h.2.2⟩⟩
 
 theorem mem_memRel : opair p x ∈ memRel ℚ.P ℚ.R C N ↔ x ∈ N ∧ p ∈ ℚ.P ∧
@@ -84,8 +84,8 @@ theorem mem_memRel : opair p x ∈ memRel ℚ.P ℚ.R C N ↔ x ∈ N ∧ p ∈ 
   rw [memRel, mem_sep, opair_mem_prod, pfst_opair, psnd_opair, up_mem.forced_iff]
   exact ⟨fun h => ⟨h.1.2, h.2⟩, fun h => ⟨⟨h.2.1, h.1⟩, h.2⟩⟩
 
-/-- The names `A`, `R`, `S` are forced to be the set of conditions, the order and the direct extension
-order of a forcing notion whose conditions have rank less than `θ`. -/
+/-- The names `A`, `R`, `S` are forced to be the set of conditions, the order and the direct
+extension order of a forcing notion whose conditions have rank less than `θ`. -/
 structure IsStarName (ℚ : ForcingNotion V) (A R S θ : V) : Prop where
   /-- The bound of the ranks is an ordinal. -/
   ord : IsOrd θ
@@ -218,7 +218,8 @@ theorem iterandPrikry (hS : ∀ H : Generic ℚ, PrikryProp (H.val A) (H.val R) 
   have hqH := H.up hH hq'
   obtain ⟨hzN, -, -, h2⟩ := mem_leRel.1 hzy
   obtain ⟨hzN', -, -, h3⟩ := mem_leRel.1 hz'
-  have h4 : H.val z ∈ H.val τ := (hτ H _).2 ⟨q, z, hqH, hqz, mem_leRel.2 ⟨hzN, hzN, hq.1, fun K hK =>
+  have h4 : H.val z ∈ H.val τ := (hτ H _).2 ⟨q, z, hqH, hqz, mem_leRel.2 ⟨hzN, hzN, hq.1,
+      fun K hK =>
     (h.poset K).refl (h2 K hK).1⟩, rfl⟩
   have h5 := (h1 H (H.up hqH hq)).2.resolve_left fun h5 => h5 _ (h2 H hqH) h4
   obtain ⟨b, hb, h6⟩ := h5 _ (h3 H hH)

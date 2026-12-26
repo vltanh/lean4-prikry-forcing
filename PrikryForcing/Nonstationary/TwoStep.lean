@@ -5,12 +5,12 @@ public import PrikryForcing.Nonstationary.Restriction
 /-!
 # Successor stages as two-step extensions
 
-Let `β` be an active stage of an iteration with nonstationary support whose iterand is given by names,
-let `G` be a generic filter on `P_{β + 1}`, `G_β` its restriction to `P_β`, and `g` the generic filter on
-the iterand that `G` induces.
+Let `β` be an active stage of an iteration with nonstationary support whose iterand is given by
+names, let `G` be a generic filter on `P_{β + 1}`, `G_β` its restriction to `P_β`, and `g` the
+generic filter on the iterand that `G` induces.
 
-* `NSData.mem_iff_stage`: a condition `q` is in `G` if and only if `q ↾ β ∈ G_β` and, if `β` is in the
-  support of `q`, the value of `q β` is in `g`.
+* `NSData.mem_iff_stage`: a condition `q` is in `G` if and only if `q ↾ β ∈ G_β` and, if `β` is in
+  the support of `q`, the value of `q β` is in `g`.
 * `NSData.exists_twoStep_emb`: the extension `V[G]` embeds in `V[G_β][g]`, over `V`.
 -/
 
@@ -28,8 +28,8 @@ variable [IsZFC V] [Countable V] {hD : NSData D} {hα : IsOrd (succ β)}
   (G : Generic (nsForcing D (succ β) hD hα)) (hβ : β ∈ succ β) (hβD : β ∈ dom D)
   (hN : IsStage hD (hα.mem hβ) A R S θ)
 
-/-- A condition of `P_{β + 1}` is in the generic filter if and only if its restriction to `β` is in the
-filter on `P_β` and its value at `β` is in the filter on the iterand. -/
+/-- A condition of `P_{β + 1}` is in the generic filter if and only if its restriction to `β` is in
+the filter on `P_β` and its value at `β` is in the filter on the iterand. -/
 theorem mem_iff_stage (hq : IsCond D (succ β) q) : q ∈ G ↔
     rst q β ∈ restrict G (hα.mem hβ) (hα.1 β hβ) ∧ (β ∈ dom q →
       (restrict G (hα.mem hβ) (hα.1 β hβ)).val (app q β) ∈ stageGeneric G hβ hβD hN) := by

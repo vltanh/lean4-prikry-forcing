@@ -10,17 +10,17 @@ public import PrikryForcing.Nonstationary.TwoStep
 Let `P_α` be an iteration with nonstationary support of forcings with the Prikry property and with
 closed dense sets for the direct extension orders.
 
-* `NSClosed.exists_restrict_eq`: a subset of a set `X` of `V` with at most `β` elements that is in the
-  extension by `P_α` is in the extension by `P_{β + 1}`, for `β < α`.
+* `NSClosed.exists_restrict_eq`: a subset of a set `X` of `V` with at most `β` elements that is in
+  the extension by `P_α` is in the extension by `P_{β + 1}`, for `β < α`.
 * `NSClosed.exists_bound_ext`: a function of the extension from an ordinal less than `α` to the
   cardinal successor of `α` is bounded, if `α` is a limit of active stages.
-* `NSClosed.preservesCards`: if the iterands are forced to preserve cardinals, and `2^μ = μ⁺` for the
-  limits `μ ≤ α` of active stages, then `P_α` preserves cardinals.
+* `NSClosed.preservesCards`: if the iterands are forced to preserve cardinals, and `2^μ = μ⁺` for
+  the limits `μ ≤ α` of active stages, then `P_α` preserves cardinals.
 
 The theorem is Corollary 2.6 of Ben-Neria and Unger, who argue by induction on the cardinals. The
-proof here is by induction on `α`. At a limit `α` of active stages, small subsets are added by proper
-initial segments, the successor of `α` is preserved by the covering lemmas (which use fusion if `α` is
-regular), and larger cardinals by the size of `P_α`.
+proof here is by induction on `α`. At a limit `α` of active stages, small subsets are added by
+proper initial segments, the successor of `α` is preserved by the covering lemmas (which use fusion
+if `α` is regular), and larger cardinals by the size of `P_α`.
 
 ## References
 
@@ -52,7 +52,8 @@ theorem nsR_eq_of (hβ : IsOrd β) (hs : β ⊆ α) (h : ∀ γ, γ ∈ dom D �
     nsR D α = nsR D β := by
   unfold nsR; rw [nsP_eq_of hβ hs h]
 
-/-- If there are no active stages in `α` above `β`, then `P_α` and `P_β` are the same forcing notion. -/
+/-- If there are no active stages in `α` above `β`, then `P_α` and `P_β` are the same forcing
+notion. -/
 theorem nsForcing_eq_of (hD : NSData D) (hα : IsOrd α) (hβ : IsOrd β) (hs : β ⊆ α)
     (h : ∀ γ, γ ∈ dom D → γ ∈ α → γ ∈ β) : nsForcing D α hD hα = nsForcing D β hD hβ := by
   have key : ∀ (P R P' R' : V) (h : IsPoset P R) (h' : IsPoset P' R'), P = P' → R = R' →
@@ -120,8 +121,8 @@ variable (hD : NSData D) (hE : NSClosed D E) {hO : IsOrd α}
 
 include hE hQ
 
-/-- Let `β < α` and let `X` be a set of the ground model with at most `β` elements. The subsets of `X`
-in the extension by `P_α` are in the extension by `P_{β + 1}`. -/
+/-- Let `β < α` and let `X` be a set of the ground model with at most `β` elements. The subsets of
+`X` in the extension by `P_α` are in the extension by `P_{β + 1}`. -/
 theorem exists_restrict_eq (hβ : β ∈ α) {hS : IsOrd (succ β)} {hSs : succ β ⊆ α}
     (e : EndEmb (NSData.restrict G hS hSs).Ext G.Ext)
     (he : ∀ x, e ((NSData.restrict G hS hSs).chkEmb x) = G.chkEmb x) (hX : X ≼ᶜ β) {u : G.Ext}
@@ -160,8 +161,8 @@ theorem exists_restrict_eq (hβ : β ∈ α) {hS : IsOrd (succ β)} {hSs : succ 
     obtain ⟨x, hx, rfl⟩ := K.chkEmb.mem_map.1 h4
     exact (he x).symm ▸ (h3 x hx).1 h5
 
-/-- Let `ν ≤ β < α`, where the active stage `β` is inaccessible. If `ν` is a cardinal in the extension
-by `P_{β + 1}`, then it is a cardinal in the extension by `P_α`. -/
+/-- Let `ν ≤ β < α`, where the active stage `β` is inaccessible. If `ν` is a cardinal in the
+extension by `P_{β + 1}`, then it is a cardinal in the extension by `P_α`. -/
 theorem isCard_of_restrict (hβ : β ∈ α) (hβI : IsInacc β) (hν : ν ⊆ β) {hS : IsOrd (succ β)}
     {hSs : succ β ⊆ α} (h : IsCard ((NSData.restrict G hS hSs).chkEmb ν)) :
     IsCard (G.chkEmb ν) := by
@@ -240,8 +241,8 @@ theorem exists_bound_ext_self {f : G.Ext} (hf : IsFunc f (G.chkEmb α) (G.chkEmb
 
 end Bounded
 
-/-- Let `α` be a limit of active stages with `2^α = α⁺`. If the extensions by `P_β`, `β < α`, preserve
-cardinals, then the extension by `P_α` does. -/
+/-- Let `α` be a limit of active stages with `2^α = α⁺`. If the extensions by `P_β`, `β < α`,
+preserve cardinals, then the extension by `P_α` does. -/
 theorem isCard_of_isLimStage (hl : IsLimStage D α) (hG : GCHAt α)
     (ih : ∀ β (hβ : β ∈ α) ν, IsCard ν →
       IsCard ((NSData.restrict G (hO.mem hβ) (hO.1 β hβ)).chkEmb ν)) (hν : IsCard ν) :
@@ -289,9 +290,9 @@ theorem up_isCard : UP.{u} fun _ (c : Fin 1 → _) => IsCard (c 0) := by unfold 
     refine iff_of_eq (congrArg _ ?_)
     ext i; fin_cases i; rfl
 
-/-- **Preservation of cardinals.** Let `P_α` be an iteration with nonstationary support of forcings with
-the Prikry property and with closed dense sets for the direct extension orders. If each iterand is
-forced to preserve cardinals, and `2^μ = μ⁺` for the limits `μ ≤ α` of active stages, then `P_α`
+/-- **Preservation of cardinals.** Let `P_α` be an iteration with nonstationary support of forcings
+with the Prikry property and with closed dense sets for the direct extension orders. If each iterand
+is forced to preserve cardinals, and `2^μ = μ⁺` for the limits `μ ≤ α` of active stages, then `P_α`
 preserves cardinals. -/
 theorem NSClosed.preservesCards [Countable V] (hD : NSData D) (hE : NSClosed D E) (hα : IsOrd α)
     (hQ : ∀ β, β ∈ α → β ∈ dom D →

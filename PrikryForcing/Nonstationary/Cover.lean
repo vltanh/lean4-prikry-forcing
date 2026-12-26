@@ -15,8 +15,8 @@ closed dense sets for the direct extension orders.
   `α` is a limit ordinal and the iterations `P_β`, `β < α`, have fewer than `κ` elements.
 * `NSClosed.exists_decides_seq`: a direct extension reduces a sequence of `μ ≤ β` sentences to the
   generic filter on `P_{β + 1}`.
-* `NSClosed.exists_cover_seq`: for a sequence of length `α`, `α` inaccessible, a direct extension forces, for all `β`
-  in a club, the names before `β` into a set `X β` with fewer than `α` elements.
+* `NSClosed.exists_cover_seq`: for a sequence of length `α`, `α` inaccessible, a direct extension
+  forces, for all `β` in a club, the names before `β` into a set `X β` with fewer than `α` elements.
 -/
 
 @[expose] public section
@@ -33,8 +33,8 @@ variable (hD : NSData D) (hE : NSClosed D E)
 
 include hD hE
 
-/-- **Intersections of dense sets of tails.** Let `μ ≤ β < α`, and let `W i`, for `i < μ`, be a set of
-conditions such that the tails after `β` that form an element of `W i` are open and dense for the
+/-- **Intersections of dense sets of tails.** Let `μ ≤ β < α`, and let `W i`, for `i < μ`, be a set
+of conditions such that the tails after `β` that form an element of `W i` are open and dense for the
 direct extension order. Every condition `p` has a direct extension `q` with
 `q ↾ (β + 1) = p ↾ (β + 1)` that is in `W i` for all `i < μ`. -/
 theorem exists_inter (hO : IsOrd α) (hβ : β ∈ α) (hμO : IsOrd μ) (hμ : μ ⊆ β) {W : V → V → Prop}
@@ -90,11 +90,12 @@ theorem exists_inter (hO : IsOrd α) (hβ : β ∈ α) (hμO : IsOrd μ) (hμ : 
   exact ⟨s, hD.sLe_trans hO h1 hp', h2, fun i hi =>
     hWo i _ s hi (hg' i hi).2.2.2.2 (h3 i hi) (h2.trans (hg' i hi).2.1.symm)⟩
 
-/-- Let `F i`, `i < μ`, be names of elements of the ground model, `μ ≤ β < α`. Every condition `p` has
-a direct extension `q` with `q ↾ (β + 1) = p ↾ (β + 1)` that forces all of them into a set with
-fewer than `κ` elements, if `α` is a limit ordinal and the iterations `P_β`, `β < α`, have fewer than
-`κ` elements. -/
-theorem exists_cover (hκ : SmallCard κ) (hl : IsLim α) (hs' : ∀ β, β ∈ α → SizeLt (nsP D β) κ) (hQ : ∀ β, β ∈ α → β ∈ dom D →
+/-- Let `F i`, `i < μ`, be names of elements of the ground model, `μ ≤ β < α`. Every condition `p`
+has a direct extension `q` with `q ↾ (β + 1) = p ↾ (β + 1)` that forces all of them into a set with
+fewer than `κ` elements, if `α` is a limit ordinal and the iterations `P_β`, `β < α`, have fewer
+than `κ` elements. -/
+theorem exists_cover (hκ : SmallCard κ) (hl : IsLim α) (hs' : ∀ β, β ∈ α → SizeLt (nsP D β) κ)
+    (hQ : ∀ β, β ∈ α → β ∈ dom D →
       IterandPrikry (nsP D β) (nsR D β) (pfst (app D β)) (psnd (app D β)))
     (hμκ : SizeLt μ κ) (hβ : β ∈ α) (hμO : IsOrd μ) (hμ : μ ⊆ β)
     (hF : ∀ i, i ∈ μ → IsEval (nsP D α) (nsR D α) (app F i)) (hp : IsCond D α p) :
@@ -133,7 +134,8 @@ theorem exists_decides_seq (hO : IsOrd α) (hQ : ∀ β, β ∈ α → β ∈ do
   have hDc : ∀ i s q, Dc i s → NLe D α q s → Dc i q := fun i s q h hq =>
     h.imp (fun h r hr => h r (hP.trans hr hq)) fun h r hr => h r (hP.trans hr hq)
   refine exists_inter hD hE hO hβ hμO hμ (W := fun i s =>
-    ∀ u, NLe D (succ β) u (rst s (succ β)) → ∃ u', NLe D (succ β) u' u ∧ Dc i (splice (succ β) u' s))
+    ∀ u, NLe D (succ β) u (rst s (succ β)) →
+        ∃ u', NLe D (succ β) u' u ∧ Dc i (splice (succ β) u' s))
     (fun i s q _ h hq h1 u hu => ?_) (fun i s hi hs => ?_) hp (by prove_def)
   · obtain ⟨u', h2, h3⟩ := h u (h1 ▸ hu)
     exact ⟨u', h2, hDc i _ _ h3 (hD.splice_mono hO hS hSs (hD.sLe_nLe hq) (hD.nLe_trans hS h2 hu))⟩

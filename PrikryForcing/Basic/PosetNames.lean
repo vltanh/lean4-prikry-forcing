@@ -117,9 +117,9 @@ theorem exists_mixed (hB : ∀ p x, opair p x ∈ B → p ∈ ℚ.P ∧ x ∈ nm
       · exact (hH p x h4 (H.up hr h5)).elim
       · exact ⟨c, r, NE_nm.2 ⟨h2.1, (hτ c r).2 (.inr ⟨h3, s, h1, h2⟩)⟩, hr, rfl⟩
 
-/-- **Maximal principle.** If each condition in `U` forces that a set of rank less than `θ` satisfies
-`Q`, then there is a name in `nmL P θ` such that each condition in `U` forces that its value satisfies
-`Q`. -/
+/-- **Maximal principle.** If each condition in `U` forces that a set of rank less than `θ`
+satisfies `Q`, then there is a name in `nmL P θ` such that each condition in `U` forces that its
+value satisfies `Q`. -/
 theorem UP.exists_full_of [Countable V] {Q : ∀ M : ZModel.{u}, (Fin (n + 1) → M) → Prop}
     (hQ : UP.{u} Q) (hθ : IsOrd θ) (v : Fin n → V)
     {U : V} (h : ∀ H : Generic ℚ, (∃ p, p ∈ U ∧ p ∈ H) → ∃ y, y ∈ Vs (H.chkEmb θ) ∧
@@ -143,7 +143,8 @@ theorem UP.exists_full_of [Countable V] {Q : ∀ M : ZModel.{u}, (Fin (n + 1) �
         refine Fin.cases rfl (fun i => rfl) i
   -- the conditions below an element of `U` with a name
   let D : V := sep ℚ.P fun q => (∃ p, p ∈ U ∧ Le ℚ.P ℚ.R q p) ∧ ∃ x, x ∈ nmL ℚ.P θ ∧ F q x
-  have hD : ∀ q, q ∈ D ↔ q ∈ ℚ.P ∧ (∃ p, p ∈ U ∧ Le ℚ.P ℚ.R q p) ∧ ∃ x, x ∈ nmL ℚ.P θ ∧ F q x := fun q => mem_sep
+  have hD : ∀ q, q ∈ D ↔ q ∈ ℚ.P ∧ (∃ p, p ∈ U ∧ Le ℚ.P ℚ.R q p) ∧
+      ∃ x, x ∈ nmL ℚ.P θ ∧ F q x := fun q => mem_sep
   obtain ⟨W, hWD, hW, hWm⟩ := exists_antichain hP (D := D) fun q hq => ((hD q).1 hq).1
   obtain ⟨g, -, hg⟩ := exists_fn (R := fun q x => x ∈ nmL ℚ.P θ ∧ F q x) W fun q hq =>
     ((hD q).1 (hWD q hq)).2.2

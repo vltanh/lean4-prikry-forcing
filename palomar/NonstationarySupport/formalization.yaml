@@ -1,0 +1,163 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Iterations of Prikry-type forcings with nonstationary support"
+  description: >-
+    A Lean 4 formalization of the basic theory of iterations of Prikry-type forcings with nonstationary support, which
+    Ben-Neria and Unger introduced, inside an arbitrary first-order model of ZFC. The active stages of the iteration are
+    inaccessible cardinals.
+
+
+    Proved: if the iterands are forced to have the Prikry property, then so does the iteration; the Fusion Lemma at an
+    inaccessible length; every condition has a direct extension that forces a name of an element of the ground model
+    into a small set. If the direct extension orders of the iterands also have closed dense sets, an inaccessible
+    cardinal alpha stays inaccessible in the extension by the iteration of length alpha, every club of alpha in the
+    extension contains a club of the ground model, and stationary subsets of alpha stay stationary.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.LO"]
+  msc2020: ["03E35", "03E40", "03E55"]
+
+sources:
+  - title: "Homogeneous changes in cofinalities with applications to HOD"
+    authors:
+      - "O. Ben-Neria"
+      - "S. Unger"
+    id: "doi:10.1142/S0219061317500076"
+    type: "article"
+    location: "Journal of Mathematical Logic 17 (2017), no. 2, 1750007"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: >-
+      Section 2 and Corollary 3.7, for iterations whose active stages are inaccessible. The Fusion Lemma (Lemma 2.3) and
+      Corollary 3.7 are proved by the source's arguments, the Fusion Lemma for sets that are open and dense. The Prikry
+      property (Lemma 2.2) is proved by another argument, a recursion on the support of a condition.
+  - title: "Prikry-type forcings"
+    authors:
+      - "M. Gitik"
+    id: "doi:10.1007/978-1-4020-5764-9_17"
+    type: "book chapter"
+    location: "Handbook of Set Theory, Springer (2010), 1351-1447"
+    relationship: "background"
+    note: "The survey of Prikry-type forcings and their iterations. It was not read for this work."
+
+related_formalizations:
+  - id: "https://github.com/xccElephant/zfc-forcing-lean"
+    relationship: "independent"
+    note: "Lean 4: forcing over countable models, with Prikry forcing for a measurable cardinal and no iterations of Prikry-type forcings. Not used."
+
+status:
+  scope: >-
+    Proved: the Prikry property, the Fusion Lemma, small covers of names, and, in the extension by the iteration of
+    inaccessible length alpha, that alpha is inaccessible, that clubs of alpha contain clubs of the ground model and
+    that stationary subsets of alpha stay stationary. The iterands are given by their forcing relations. The active
+    stages are inaccessible; the source allows every stage. The library also proves that the iteration preserves
+    cardinals (Corollary 2.6 of the source) and that iterands given by names satisfy the hypotheses; these theorems
+    are not in the Challenge. Not formalized: Sections 3 to 5 of the source, except Corollary 3.7.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code 2.1.358, in the VS Code extension"
+      tool_setup: >-
+        The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper): a main session wrote the
+        definitions, the statements, the proofs and the documents. One sub-agent compared the definitions and the main
+        statements with the source.
+      cost:
+        wall_time: "about 1 hour for the library, without the packaging"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: "n/a"
+  spend_usd: "not tracked"
+  notes: >-
+    Claude Code, with Claude Opus 5.6, wrote the library and its documents. No person has reviewed the statements or the
+    proofs.
+
+fidelity:
+  divergences: >-
+    Setting. Every theorem is about an arbitrary model V of first-order ZFC, which need not be well-founded. V[G] is the
+    least transitive model of ZFC that contains V and G, up to isomorphism. An iterand is given by its two forcing
+    relations on a set of names, not by a name of a poset; the active stages are inaccessible cardinals; and the names
+    of the conditions of the iterand at beta are in V_gamma for every inaccessible gamma above beta, in place of the
+    bound 2^beta for the number of conditions. The supports contain active stages only.
+
+
+    Statements. In the Fusion Lemma the sets are open and dense, the length is inaccessible, and the sets are given by a
+    definable relation between stages and conditions. The direct extension orders need lower bounds only for decreasing
+    sequences in a dense set, where the source asks that they are directed closed. No theorem of the Challenge assumes
+    GCH.
+
+
+    Proofs. The Prikry property is proved by a recursion on the support of a condition, in place of the source's
+    fusion argument.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 sub-agent: the definitions of the iteration and the statements of its main theorems, against the source"
+  notes: >-
+    The sub-agent found no false or vacuous statement. The restatement for the Challenge, in terms of an arbitrary
+    generic extension, has had no separate review. No person has reviewed the work.
+
+alignment:
+  namespace: "NonstationarySupportChallenge"
+  statements:
+    - source: "the notion of a generic extension"
+      lean: "NonstationarySupportChallenge.exists_genExt"
+      module: "NonstationarySupport.Challenge"
+      status: "proved"
+      note: "generic filters and generic extensions exist over a countable model; it ties the definition of V[G] to the usual one"
+    - source: "the notion of a generic extension"
+      lean: "NonstationarySupportChallenge.genExt_unique"
+      module: "NonstationarySupport.Challenge"
+      status: "proved"
+      note: "the generic extension by a filter is unique up to isomorphism over the ground model"
+    - source: "Ben-Neria and Unger, Section 2, the definition of the iteration"
+      lean: "NonstationarySupportChallenge.isPoset"
+      module: "NonstationarySupport.Challenge"
+      status: "proved"
+      note: "the conditions with the order are a poset"
+    - source: "Ben-Neria and Unger, Lemma 2.2"
+      lean: "NonstationarySupportChallenge.prikryProp"
+      module: "NonstationarySupport.Challenge"
+      status: "proved"
+      note: "for active stages that are inaccessible; by another argument"
+    - source: "Ben-Neria and Unger, Lemma 2.3"
+      lean: "NonstationarySupportChallenge.exists_fusion"
+      module: "NonstationarySupport.Challenge"
+      status: "proved"
+      note: "for an inaccessible length and sets that are open and dense"
+    - source: "Ben-Neria and Unger, the covering argument in the proof of Corollary 2.6"
+      lean: "NonstationarySupportChallenge.exists_small_cover"
+      module: "NonstationarySupport.Challenge"
+      status: "proved"
+      note: "for one name of an element of the ground model, with a general bound for the size of the cover"
+    - source: "Ben-Neria and Unger, Section 2"
+      lean: "NonstationarySupportChallenge.isInacc_ext"
+      module: "NonstationarySupport.Challenge"
+      status: "proved"
+      note: "not stated separately in the source"
+    - source: "Ben-Neria and Unger, Corollary 3.7"
+      lean: "NonstationarySupportChallenge.exists_club_subset"
+      module: "NonstationarySupport.Challenge"
+      status: "proved"
+      note: "for every iteration that satisfies the hypotheses, not only the one of Section 3 of the source"
+    - source: "Ben-Neria and Unger, the remark after Corollary 3.7"
+      lean: "NonstationarySupportChallenge.statO_ext"
+      module: "NonstationarySupport.Challenge"
+      status: "proved"
+      note: "for every iteration that satisfies the hypotheses"
+
+acknowledgements: >-
+  Mathlib: first-order logic and model theory, order theory and the tactics. The package lean4-set-model
+  (https://github.com/vltanh/lean4-set-model), by the same maintainer: set theory and forcing in models of ZFC.

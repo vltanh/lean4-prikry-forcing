@@ -198,7 +198,8 @@ the tails after `β` that form an element of `W β` are open and dense for the d
 Every condition `p` has a direct extension `q` with `q ↾ ν = p ↾ ν` that is in `W β` for all `β` in
 a club of `α`. -/
 theorem exists_fusion (hα : IsInacc α) {W : V → V → Prop}
-    (hWo : ∀ β s q, β ∈ α → W β s → IsCond D α q → NLe D (succ β) (rst q (succ β)) (rst s (succ β)) →
+    (hWo : ∀ β s q, β ∈ α → W β s → IsCond D α q →
+      NLe D (succ β) (rst q (succ β)) (rst s (succ β)) →
       TailLe D (succ β) q s → W β q)
     (hWd : ∀ β s, β ∈ α → IsCond D α s → ∃ q, IsCond D α q ∧ W β q ∧
       rst q (succ β) = rst s (succ β) ∧ TailLe D (succ β) q s)
@@ -384,12 +385,14 @@ theorem exists_fusion (hα : IsInacc α) {W : V → V → Prop}
         have h5 := (hfs j hj).left.2.1 γ hγ
         have h6 := (hD.sLe_nLe (hfs j hj)).rst (hO.1 γ h5.1) (hO.mem h5.1)
         rw [hfa hj] at hγ h6 ⊢
-        exact ⟨((mem_dom_splice.1 hγ).resolve_left fun h => hγη h.1).2, app_splice_of_notMem hγη, h6⟩
+        exact ⟨((mem_dom_splice.1 hγ).resolve_left fun h => hγη h.1).2, app_splice_of_notMem hγη,
+          h6⟩
       obtain ⟨s, hs, h5, -, h6, -⟩ := exists_lower hD hE (f := f) hO hηS (hss hηα) huS hiO
         (fun j hj => ⟨(hfs j hj).left, hfr j hj, fun γ hγ hγη => by
           obtain ⟨h7, h8, h9⟩ := hft j γ hj hγ hγη
           rw [h8]
-          refine (hE γ ((h1 j hj).1.2.1 γ h7).2).mono _ _ _ ((h2 j hj).2.2.2.1 γ h7 fun h => hγη ?_) h9
+          refine (hE γ ((h1 j hj).1.2.1 γ h7).2).mono _ _ _
+            ((h2 j hj).2.2.2.1 γ h7 fun h => hγη ?_) h9
           exact mem_succ.2 (.inl (IsOrd.succ_subset hηO (hNη j hj) γ h))⟩)
         (fun j k hk hjk => NSData.sLe_of hηS (hfs k hk).left (hfs j (hiO.trans hjk hk)).left
           (by rw [hfr k hk, hfr j (hiO.trans hjk hk)]; exact NSData.sLe_refl huS) fun γ hγ hγη => by
@@ -417,8 +420,10 @@ theorem exists_fusion (hα : IsInacc α) {W : V → V → Prop}
         rw [hta hj, hNa hj] at this
         rw [h8 _ fun ξ hξ => mem_succ.2 (.inl (IsOrd.succ_subset hηO (hNη j hj) ξ hξ)), this]
       have h10 := (h2 j₀ hj₀).1
-      refine hred i g η s hηα hs (hD.sLe_trans hO (h7 j₀ hj₀) h10.1) (hηO.trans h10.2.1 (hNη j₀ hj₀))
-        ?_ (fun j hj => ⟨h7 j hj, hNη j hj, h9 j hj, hηc j hj⟩) (fun h => ?_) (fun _ ξ hξ => (hη ξ).1 hξ)
+      refine hred i g η s hηα hs (hD.sLe_trans hO (h7 j₀ hj₀) h10.1)
+        (hηO.trans h10.2.1 (hNη j₀ hj₀)) ?_
+        (fun j hj => ⟨h7 j hj, hNη j hj, h9 j hj, hηc j hj⟩) (fun h => ?_)
+        (fun _ ξ hξ => (hη ξ).1 hξ)
         fun j hj => (hiO.mem hj).mem_of_subset_of_mem hηO (h2 j hj).2.2.2.2.2.2 (hNη j hj)
       · have h11 : ν ⊆ succ (psnd (app g j₀)) := fun ξ hξ =>
           mem_succ.2 (.inl ((hO.mem (h1 j₀ hj₀).2).trans hξ h10.2.1))

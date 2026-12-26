@@ -1,0 +1,77 @@
+module
+
+public import Mathlib.ModelTheory.Definability
+public import Mathlib.ModelTheory.ElementaryMaps
+public import Mathlib.ModelTheory.Satisfiability
+
+/-!
+# Iterations of Prikry-type forcings with nonstationary support: statements
+
+**Setting.** `V` is an arbitrary model of ZFC: a structure for the language `L` with one binary
+relation symbol `∈` that satisfies `IsZFC`, which lists the axioms of ZFC as statements about `V`.
+Separation and replacement range over the predicates that first-order formulas with parameters in
+`V` define (`DP`). Every notion of set theory is defined inside `V`: `x ⊆ y`, `opair x y`,
+`power x`, `omega` and so on are the inclusion, the pair, the power set and the natural numbers of
+`V`, not of Lean. The model need not be well-founded.
+
+**The iteration.** The data of an iteration is a function `D` of `V` whose domain is the set of the
+active stages. The value `D β = (L, S)` gives the iterand at `β` by its forcing relations: `L` is
+the set of the triples `(p, (x, y))` such that the condition `p` of the iteration up to `β` forces
+`x ≤ y`, and `S` is the same for the direct extension order `x ≤* y`. So `p` forces that `x` is a
+condition when it forces `x ≤* x`.
+
+* `IsIterand P R L S`: the relations `L` and `S` are those of a name of a preorder with a direct
+  extension order. They are preserved by extensions and determined by dense sets, and names of
+  conditions can be mixed.
+* `NSData D`: the active stages are inaccessible, the values are such relations, and there are few
+  names of conditions.
+* `IsCond D α p`: `p` is a condition of the iteration `P_α`. It is a partial function on `α`,
+  defined at active stages, whose domain is not stationary in any inaccessible `β ≤ α`, and `p ↾ β`
+  forces that `p β` is a condition of the iterand, for `β` in the domain.
+* `nsP D α`, `nsR D α`, `nsS D α`: the set of conditions, the order and the direct extension order.
+  If `p ≤ q`, then `p ↾ β` forces `p β ≤ q β` at all stages `β` of the domain of `q`, and
+  `p β ≤* q β` at all but finitely many of them; `p ≤* q` asks for `p β ≤* q β` at all of them. The
+  notations `NLe D α` and `SLe D α` are used for the two orders.
+* `PrikryProp P R S`: for every open set `W`, every condition has a direct extension `q` such that
+  no extension of `q` is in `W`, or `W` is dense below `q`. `IterandPrikry P R L S` says that this
+  property is forced for the iterand.
+* `NSClosed D E`: for each active stage `β`, `E β` gives a dense set of the direct extension order
+  of the iterand in which decreasing sequences of length less than `β` have lower bounds.
+
+**Generic extensions.** `IsGen P R G`: `G` is a `V`-generic filter on the poset `(P, R)`.
+`IsGenExt G W i`: the model `W`, with the embedding `i : V → W`, is the generic extension `V[G]`,
+the least transitive model of ZFC that contains `V` and `G`. `exists_genExt` and `genExt_unique` say
+that it exists, over a countable model, and is unique.
+
+**Theorems.** `prikryProp` and `exists_small_cover` assume that the iterands below `α` are forced to
+have the Prikry property (`IterandPrikry`), `exists_fusion` that the iterands have closed dense sets
+(`NSClosed`), and the theorems on the extension both.
+
+* `isPoset`: the conditions with the order are a poset.
+* `prikryProp`: the iteration has the Prikry property.
+* `exists_fusion`: the Fusion Lemma, at an inaccessible length.
+* `exists_small_cover`: a direct extension forces a name of an element of `V` into a small set.
+* `isInacc_ext`: an inaccessible `α` stays inaccessible in the extension by `P_α`.
+* `exists_club_subset`, `statO_ext`: every club of `α` in the extension contains a club of `V`, and
+  stationary subsets of `α` remain stationary.
+-/
+
+@[expose] public section
+
+open FirstOrder FirstOrder.Language
+
+universe u
+
+/-! ### Definitions -/
+
+-- DEFINITIONS
+
+/-! ### Theorems -/
+
+namespace NonstationarySupportChallenge
+
+open SetModel
+
+-- THEOREMS
+
+end NonstationarySupportChallenge

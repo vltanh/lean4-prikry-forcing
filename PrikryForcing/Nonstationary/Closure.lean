@@ -14,8 +14,8 @@ such that decreasing sequences of length less than `β` in this set have lower b
 * `TailIn E β p`: from the stage `β` on, the values of `p` are in these sets.
 * `NSClosed.exists_tailIn`: every condition has a direct extension with this property and with the
   same restriction to `β`.
-* `NSClosed.exists_lower`: a decreasing sequence of such conditions with the same restriction to `β`,
-  whose length is less than every active stage from `β` on, has a lower bound of the same kind.
+* `NSClosed.exists_lower`: a decreasing sequence of such conditions with the same restriction to
+  `β`, whose length is less than every active stage from `β` on, has a lower bound of the same kind.
 -/
 
 @[expose] public section
@@ -30,10 +30,11 @@ section ZF
 
 variable [IsZF V]
 
-/-- A relation `E` between conditions `p` and names `x` that is preserved by extensions of `p`, dense for
-the direct extension order of the iterand, and such that decreasing sequences of names in the
-relation with `p`, of length less than `β`, have lower bounds in the relation with `p`. An example is
-the relation "`p` forces `x ∈ C`" for a name `C` of a dense set with this closure property. -/
+/-- A relation `E` between conditions `p` and names `x` that is preserved by extensions of `p`,
+dense for the direct extension order of the iterand, and such that decreasing sequences of names in
+the relation with `p`, of length less than `β`, have lower bounds in the relation with `p`. An
+example is the relation "`p` forces `x ∈ C`" for a name `C` of a dense set with this closure
+property. -/
 structure IsClosedIterand (β P R S E : V) : Prop where
   /-- The names denote conditions of the iterand. -/
   refl : ∀ p x : V, opair p x ∈ E → opair p (opair x x) ∈ S
@@ -73,19 +74,22 @@ section ZFC
 
 variable [IsZFC V]
 
-/-- Let `X` be a subset of the union of the supports of the conditions `t i`, `i ∈ I`, without elements
-in `β`. Then `X` is not stationary in any inaccessible `γ ⊆ α`, if for each inaccessible `γ ⊆ α`
-above `β` the index set `I` has fewer than `γ` elements or `X` has no element in `γ`. -/
-theorem nonstatSupp_iUnion (hβ : IsOrd β) {I t : V} (ht : ∀ i, i ∈ I → NonstatSupp α (dom (app t i)))
+/-- Let `X` be a subset of the union of the supports of the conditions `t i`, `i ∈ I`, without
+elements in `β`. Then `X` is not stationary in any inaccessible `γ ⊆ α`, if for each inaccessible
+`γ ⊆ α` above `β` the index set `I` has fewer than `γ` elements or `X` has no element in `γ`. -/
+theorem nonstatSupp_iUnion (hβ : IsOrd β) {I t : V}
+    (ht : ∀ i, i ∈ I → NonstatSupp α (dom (app t i)))
     (hI : ∀ γ, IsInacc γ → γ ⊆ α → β ∈ γ → SizeLt I γ ∨ ∀ ξ, ξ ∈ X → ξ ∉ γ)
     (hX : ∀ ξ, ξ ∈ X → ξ ∉ β ∧ ∃ i, i ∈ I ∧ ξ ∈ dom (app t i)) : NonstatSupp α X :=
   fun γ hγ hγα => by
     have hγO : IsOrd γ := hγ.1.1.1
     rcases hβ.mem_or_subset hγO with h | h
     · rcases hI γ hγ hγα h with h2 | h2
-      · obtain ⟨C, -, h1⟩ := exists_fn (R := fun i C => IsClub γ C ∧ ∀ ξ, ξ ∈ C → ξ ∉ dom (app t i)) I
+      · obtain ⟨C, -, h1⟩ := exists_fn
+          (R := fun i C => IsClub γ C ∧ ∀ ξ, ξ ∈ C → ξ ∉ dom (app t i)) I
           fun i hi => ht i hi γ hγ hγα
-        refine ⟨_, isClub_family hγ.smallCard h2 (C := app C) (by prove_def) fun i hi => (h1 i hi).1,
+        refine ⟨_, isClub_family hγ.smallCard h2 (C := app C) (by prove_def)
+            fun i hi => (h1 i hi).1,
           fun ξ hξ hξX => ?_⟩
         obtain ⟨-, i, hi, h3⟩ := hX ξ hξX
         exact (h1 i hi).2 ξ (((mem_sep).1 hξ).2 i hi) h3
@@ -107,7 +111,8 @@ theorem exists_tailIn (hα : IsOrd α) (hβ : IsOrd β) (hp : IsCond D α p) :
   have hsub : ∀ γ, γ ∈ X → IsOrd γ ∧ β ⊆ γ ∧ γ ⊆ α ∧ γ ∈ dom D ∧ γ ∈ α := fun γ hγ => by
     obtain ⟨h1, h2⟩ := (hX γ).1 hγ
     have h3 := (hp.2.1 γ h1).1
-    exact ⟨hα.mem h3, ((hα.mem h3).mem_or_subset hβ).resolve_left h2, hα.1 γ h3, (hp.2.1 γ h1).2, h3⟩
+    exact ⟨hα.mem h3, ((hα.mem h3).mem_or_subset hβ).resolve_left h2, hα.1 γ h3,
+        (hp.2.1 γ h1).2, h3⟩
   let Φ : V → V → V → Prop := fun γ g y => NLe D γ (splice β p g) (rst p γ) →
     opair (splice β p g) y ∈ app E γ ∧ FS D γ (splice β p g) y (app p γ)
   have step : ∀ γ g, γ ∈ X → IsFn g (X ∩ γ) → (∀ δ, δ ∈ X → δ ∈ γ →
@@ -173,10 +178,10 @@ theorem exists_tailIn (hα : IsOrd α) (hβ : IsOrd β) (hp : IsCond D α p) :
   rw [app_splice_of_notMem hγβ]
   exact ((h1 γ h3).2 (hD.sLe_nLe h4)).1
 
-/-- **Closure of tails.** Let `f i`, `i < μ`, be a decreasing sequence for the direct extension order
-of conditions with the same restriction `r` to `β`, whose values from `β` on are in the closed sets.
-If `μ` is less than every active stage from `β` on, then the sequence has a lower bound of the same
-kind. -/
+/-- **Closure of tails.** Let `f i`, `i < μ`, be a decreasing sequence for the direct extension
+order of conditions with the same restriction `r` to `β`, whose values from `β` on are in the closed
+sets. If `μ` is less than every active stage from `β` on, then the sequence has a lower bound of the
+same kind. -/
 theorem exists_lower (hα : IsOrd α) (hβ : IsOrd β) (hβα : β ⊆ α) (hr : IsCond D β r) (hμ : IsOrd μ)
     (hf : ∀ i, i ∈ μ → IsCond D α (app f i) ∧ rst (app f i) β = r ∧ TailIn E β (app f i))
     (hdec : ∀ i j, j ∈ μ → i ∈ j → SLe D α (app f j) (app f i))
@@ -247,7 +252,8 @@ theorem exists_lower (hα : IsOrd α) (hβ : IsOrd β) (hβα : β ⊆ α) (hr :
             exacts [(h9 h11).elim, hrefl j hj hγi, hFS i₀ j hi₀ hj h11 hγi]
           · rw [h6 h10]
             exact hFS i j hi hj hij (h1 i hi h10)
-    refine ⟨y, mem_union.2 (.inl (mem_namE.2 ⟨γ, hγα', _, h3⟩)), fun _ _ => ⟨h3, fun i hi hγ' => ?_⟩⟩
+    refine ⟨y, mem_union.2 (.inl (mem_namE.2 ⟨γ, hγα', _, h3⟩)),
+        fun _ _ => ⟨h3, fun i hi hγ' => ?_⟩⟩
     have h5 := h4 i hi
     rw [app_lam hi hFd] at h5
     by_cases h6 : i ∈ i₀
@@ -267,7 +273,8 @@ theorem exists_lower (hα : IsOrd α) (hβ : IsOrd β) (hβα : β ⊆ α) (hr :
     rw [hr.1.rst_splice hg.isPFn, hr.1.rst_eq fun ξ hξ => (hsub γ hγ).2.1 ξ (hr.dom_subset ξ hξ)]
   have hns : NonstatSupp α (dom (splice β r g)) := by
     refine hr.2.2.1.union hβ (nonstatSupp_iUnion (X := X) (I := μ) (t := f) hβ
-      (fun i hi => (hf i hi).1.2.2.1) (fun γ hγ _ _ => ?_) fun ξ hξ => ((hX ξ).1 hξ).2) fun ξ hξ => ?_
+      (fun i hi => (hf i hi).1.2.2.1) (fun γ hγ _ _ => ?_) fun ξ hξ => ((hX ξ).1 hξ).2)
+          fun ξ hξ => ?_
     · by_cases h : μ ∈ γ
       · exact .inl ⟨μ, h, .refl μ⟩
       · exact .inr fun ξ hξ hξγ => h (hγ.1.1.1.trans (hsub ξ hξ).2.2.2.2 hξγ)
@@ -315,7 +322,8 @@ theorem exists_lower (hα : IsOrd α) (hβ : IsOrd β) (hβα : β ⊆ α) (hr :
       exact ⟨⟨.inr h7, h5⟩, (h2 δ h7 h5).2 i hi h4⟩
   have h2 := key α hα (Subset.refl α)
   rw [hs.rst_eq fun ξ hξ => (hdD ξ hξ).1] at h2
-  refine ⟨_, h2.1, NSData.rst_splice_self hr hg.isPFn, fun γ hγ hγβ => ?_, fun i hi => ?_, fun γ hγ => ?_⟩
+  refine ⟨_, h2.1, NSData.rst_splice_self hr hg.isPFn, fun γ hγ hγβ => ?_,
+      fun i hi => ?_, fun γ hγ => ?_⟩
   · have h3 : γ ∈ X := ((hd γ).1 hγ).resolve_left fun h => hγβ (hr.dom_subset γ h)
     have h4 := key γ (hsub γ h3).1 (hsub γ h3).2.2.1
     rw [hrs γ h3] at h4 ⊢

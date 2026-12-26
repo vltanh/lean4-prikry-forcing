@@ -9,15 +9,16 @@ public import PrikryForcing.Nonstationary.Cover
 Let `P_α` be an iteration with nonstationary support of forcings with the Prikry property and with
 closed dense sets for the direct extension orders, and `G` a generic filter.
 
-* `NSClosed.exists_cover_ext`: the values of a function of `V[G]` from an ordinal `μ < α` to a set of
-  `V` are in a set of `V` with fewer than `κ` elements, if `α` is a limit ordinal and the iterations
-  `P_β`, `β < α`, have fewer than `κ` elements.
-* `NSClosed.exists_code_ext`: the trace of a set of `V[G]` on an ordinal `β < α` is in `V[G_{β + 1}]`.
+* `NSClosed.exists_cover_ext`: the values of a function of `V[G]` from an ordinal `μ < α` to a set
+  of `V` are in a set of `V` with fewer than `κ` elements, if `α` is a limit ordinal and the
+  iterations `P_β`, `β < α`, have fewer than `κ` elements.
+* `NSClosed.exists_code_ext`: the trace of a set of `V[G]` on an ordinal `β < α` is in
+  `V[G_{β + 1}]`.
 
 If `α` is inaccessible:
 
-* `NSClosed.exists_cover_seq_ext`: for a function `f` on `α` there are a club `C` and sets `X β` with
-  fewer than `α` elements in `V` such that `f i ∈ X β` for `i < β`, `β ∈ C`.
+* `NSClosed.exists_cover_seq_ext`: for a function `f` on `α` there are a club `C` and sets `X β`
+  with fewer than `α` elements in `V` such that `f i ∈ X β` for `i < β`, `β ∈ C`.
 * `NSClosed.exists_cover_succ_ext`: the values of a function of `V[G]` from `α` to a set of `V` are
   in a set of `V` with at most `α` elements.
 * `NSClosed.exists_club_closed`, `NSClosed.exists_club_subset`: for a function of `V[G]` from `α` to
@@ -47,8 +48,8 @@ variable (hD : NSData D) (hE : NSClosed D E) {hO : IsOrd α}
 include hE hQ
 
 /-- The values of a function of the generic extension from an ordinal `μ < α` to a set of the
-ground model are in a set of the ground model with fewer than `κ` elements, if `α` is a limit ordinal
-and the iterations `P_β`, `β < α`, have fewer than `κ` elements. -/
+ground model are in a set of the ground model with fewer than `κ` elements, if `α` is a limit
+ordinal and the iterations `P_β`, `β < α`, have fewer than `κ` elements. -/
 theorem exists_cover_ext (hκ : SmallCard κ) (hl : IsLim α) (hs : ∀ β, β ∈ α → SizeLt (nsP D β) κ)
     (hμκ : SizeLt μ κ) (hμ : μ ∈ α) {f : G.Ext}
     (hf : IsFunc f (G.val (chk μ)) (G.val (chk Y))) :
@@ -66,9 +67,9 @@ theorem exists_cover_ext (hκ : SmallCard κ) (hl : IsLim α) (hs : ∀ β, β �
   rw [h4, G.val_chk_mem]
   exact mem_inter.2 ⟨hξ, h3⟩
 
-/-- Let `β < α`. For every set `A` of the generic extension, the elements of `β` in `A` are given by a
-set `T ⊆ β × P_{β + 1}` of the ground model: `i ∈ A` if and only if `(i, u) ∈ T` for a condition `u` in
-the generic filter. -/
+/-- Let `β < α`. For every set `A` of the generic extension, the elements of `β` in `A` are given by
+a set `T ⊆ β × P_{β + 1}` of the ground model: `i ∈ A` if and only if `(i, u) ∈ T` for a condition
+`u` in the generic filter. -/
 theorem exists_code_ext (hβ : β ∈ α) (A : G.Ext) :
     ∃ T, T ⊆ prod β (nsP D (succ β)) ∧ ∀ i, i ∈ β →
       (G.val (chk i) ∈ A ↔ ∃ u, opair i u ∈ T ∧ u ∈ G) := by
@@ -255,7 +256,8 @@ theorem isInacc_ext : IsInacc (G.val (chk α)) := by
     obtain ⟨γ, hγ, j, hj⟩ := hα.power (hs.prod ⟨β, hβ, .refl β⟩
       (hα.sizeLt_of_mem (hD.nsP_mem_Vs hα hβS)))
     -- a subset of `β` is determined by its code
-    have h1 : ∀ A, A ∈ power (G.val (chk β)) → ∃ T, T ∈ G.val (chk (power (prod β (nsP D (succ β)))))
+    have h1 : ∀ A, A ∈ power (G.val (chk β)) → ∃ T,
+        T ∈ G.val (chk (power (prod β (nsP D (succ β)))))
         ∧ ∀ i, i ∈ G.val (chk β) → (i ∈ A ↔ ∃ u, opair i u ∈ T ∧ u ∈ G.gen) := fun A hA => by
       obtain ⟨T, hT, h2⟩ := exists_code_ext hD hE hQ G hβ A
       refine ⟨G.val (chk T), G.chkEmb.mem_iff.2 (mem_power.2 hT), fun i' hi' => ?_⟩
@@ -268,7 +270,8 @@ theorem isInacc_ext : IsInacc (G.val (chk α)) := by
         obtain ⟨a, b, rfl, ha, rfl⟩ := G.chkEmb.opair_eq h5.symm
         have ha' : i = a := G.chkEmb.inj ha
         exact ⟨b, ha'.symm ▸ hz, G.chk_mem_gen.1 h4⟩
-    obtain ⟨g, hg, h2⟩ := exists_fn (R := fun A T => T ∈ G.val (chk (power (prod β (nsP D (succ β)))))
+    obtain ⟨g, hg, h2⟩ := exists_fn
+        (R := fun A T => T ∈ G.val (chk (power (prod β (nsP D (succ β)))))
         ∧ ∀ i, i ∈ G.val (chk β) → (i ∈ A ↔ ∃ u, opair i u ∈ T ∧ u ∈ G.gen)) _ h1
     refine ⟨_, G.chkEmb.mem_iff.2 hγ, LeC.trans (leC_of (F := app g) (fun A hA => (h2 A hA).1)
       fun A B hA hB hAB => ?_) ⟨_, G.chkEmb.isInj_iff.2 hj⟩⟩

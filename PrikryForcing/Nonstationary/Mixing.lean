@@ -12,8 +12,8 @@ Let `P_α` be an iteration with nonstationary support and `β ≤ α`.
   `β`.
 * `NSData.exists_mix`: let `t u ∈ P_α` be conditions with `t u ↾ β = u`, for `u` in an antichain `A`
   of `P_β`. For every `r ∈ P_β` there is a condition `q ∈ P_α` with `q ↾ β = r` such that every `u`
-  in `A` forces the values of `q` and `t u` to be direct extensions of each other, on the part of the
-  support of `t u` from `β` on.
+  in `A` forces the values of `q` and `t u` to be direct extensions of each other, on the part of
+  the support of `t u` from `β` on.
 * `NSData.exists_tail`: if densely many extensions of `r ∈ P_β` have a tail that is a direct
   extension of the tail of `p` and gives a condition in the open set `K`, then there is one such
   tail for `r`, when `K` is determined by dense subsets of `P_β`.
@@ -193,15 +193,16 @@ theorem sizeLt_nsP (hγ : IsInacc γ) (hβ : β ∈ γ) : SizeLt (nsP D β) γ :
 
 /-! ### Mixing tails -/
 
-/-- Let `X` be a subset of the union of the supports of the conditions `t u`, for `u` in a subset `A` of
-`P_β`, without elements in `β`. Then `X` is not stationary in any inaccessible `γ ⊆ α`. -/
+/-- Let `X` be a subset of the union of the supports of the conditions `t u`, for `u` in a subset
+`A` of `P_β`, without elements in `β`. Then `X` is not stationary in any inaccessible `γ ⊆ α`. -/
 theorem nonstatSupp_mix (hβ : IsOrd β) {A t X : V} (hA : A ⊆ nsP D β)
     (ht : ∀ u, u ∈ A → IsCond D α (app t u))
     (hX : ∀ ξ, ξ ∈ X → ξ ∉ β ∧ ∃ u, u ∈ A ∧ ξ ∈ dom (app t u)) : NonstatSupp α X :=
   fun γ hγ hγα => by
     have hγO : IsOrd γ := hγ.1.1.1
     rcases hβ.mem_or_subset hγO with h | h
-    · obtain ⟨C, hC, h1⟩ := exists_fn (R := fun u C => IsClub γ C ∧ ∀ ξ, ξ ∈ C → ξ ∉ dom (app t u)) A
+    · obtain ⟨C, hC, h1⟩ := exists_fn
+        (R := fun u C => IsClub γ C ∧ ∀ ξ, ξ ∈ C → ξ ∉ dom (app t u)) A
         fun u hu => (ht u hu).2.2.1 γ hγ hγα
       have h2 : SizeLt A γ := SmallCard.subset hA (hγ.sizeLt_of_mem (hD.nsP_mem_Vs hγ h))
       refine ⟨_, isClub_family hγ.smallCard h2 (C := app C) (by prove_def) fun u hu => (h1 u hu).1,
@@ -210,8 +211,8 @@ theorem nonstatSupp_mix (hβ : IsOrd β) {A t X : V} (hA : A ⊆ nsP D β)
       exact (h1 u hu).2 ξ (((mem_sep).1 hξ).2 u hu) h3
     · exact ⟨γ, isClub_self hγ.smallCard, fun ξ hξ hξX => (hX ξ hξX).1 (h ξ hξ)⟩
 
-/-- **Mixing of tails.** Let `t u ∈ P_α` be conditions with `t u ↾ β = u`, for the elements `u` of an
-antichain `A` of `P_β`, and `r ∈ P_β`. There is a condition `q` with `q ↾ β = r` such that every
+/-- **Mixing of tails.** Let `t u ∈ P_α` be conditions with `t u ↾ β = u`, for the elements `u` of
+an antichain `A` of `P_β`, and `r ∈ P_β`. There is a condition `q` with `q ↾ β = r` such that every
 condition that extends an initial segment of `q` and an element `u` of `A` forces that the values of
 `q` and `t u` are equivalent, at the stages of the support of `t u`. -/
 theorem exists_mix (hα : IsOrd α) (hβ : IsOrd β) (hβα : β ⊆ α) (hr : IsCond D β r) {A t : V}
@@ -345,10 +346,10 @@ theorem exists_mix (hα : IsOrd α) (hβ : IsOrd β) (hβα : β ⊆ α) (hr : I
     exact (h1 δ h2).2.2 u hu hδ q' hq' hu'
 
 /-- **A tail for a condition.** Let `K` be a set of conditions of `P_α` that contains, with `t`,
-every condition `q` such that `q ↾ β` extends `t ↾ β` and the tail of `q` is a direct extension of the
-tail of `t`, and that is determined by dense subsets of `P_β`. If below each extension of `r ∈ P_β`
-some `u ∈ P_β` has a tail that is a direct extension of the tail of `p` and forms with `u` an element
-of `K`, then `r` has such a tail. -/
+every condition `q` such that `q ↾ β` extends `t ↾ β` and the tail of `q` is a direct extension of
+the tail of `t`, and that is determined by dense subsets of `P_β`. If below each extension of `r ∈
+P_β` some `u ∈ P_β` has a tail that is a direct extension of the tail of `p` and forms with `u` an
+element of `K`, then `r` has such a tail. -/
 theorem exists_tail (hα : IsOrd α) (hβ : IsOrd β) (hβα : β ⊆ α) (hp : IsCond D α p)
     (hr : IsCond D β r)
     (hK : ∀ t q, t ∈ K → IsCond D α q → NLe D β (rst q β) (rst t β) → TailLe D β q t → q ∈ K)

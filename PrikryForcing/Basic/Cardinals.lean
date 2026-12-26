@@ -30,7 +30,8 @@ variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ} {k μ ν : V}
 theorem not_succ_leC_of_mem_omega (hk : k ∈ (omega : V)) : ¬ succ k ≼ᶜ k := by
   classical
   refine omega_induction (P := fun k => ¬ succ k ≼ᶜ k) (by prove_def)
-    (fun ⟨f, hf, _⟩ => notMem_empty _ (hf.app_mem (mem_succ.2 (.inr rfl)))) (fun k _ ih h => ih ?_) hk
+    (fun ⟨f, hf, _⟩ => notMem_empty _ (hf.app_mem (mem_succ.2 (.inr rfl)))) (fun k _ ih h => ih ?_)
+        hk
   obtain ⟨f, hf, hi⟩ := h
   have hs : ∀ i, i ∈ succ k → i ∈ succ (succ k) := fun i hi => mem_succ.2 (.inl hi)
   have hl : succ k ∈ succ (succ k) := mem_succ.2 (.inr rfl)
