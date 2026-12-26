@@ -1,13 +1,13 @@
 module
 
+public import PrikryForcing.Basic.GroundNames
 public import PrikryForcing.Nonstationary.PrikryProperty
 
 /-!
 # Names of elements of the ground model
 
 Let `P_α` be an iteration with nonstationary support of forcings with the Prikry property, where `α`
-is inaccessible. A name of an element of the ground model is given by the set `F` of the pairs
-`(r, ξ)` such that `r` forces the name to be equal to `ξ` (`IsEval`).
+is inaccessible.
 
 * `NSData.exists_small_cover`: every condition `p` has a direct extension `q` that forces such a
   name into a set `X` of the ground model with fewer than `α` elements, and `q ↾ β = p ↾ β` for a
@@ -21,34 +21,6 @@ namespace SetModel
 universe u
 
 variable {V : Type u} [L.Structure V] {n : ℕ} {D F P R X Y α β γ p q r u ξ : V}
-
-section ZF
-
-variable [IsZF V]
-
-/-- The set `F` of pairs is a name of an element of the ground model: `(r, ξ) ∈ F` means that `r`
-forces it to be `ξ`. -/
-def IsEval (P R F : V) : Prop :=
-  (∀ r s ξ, opair r ξ ∈ F → Le P R s r → opair s ξ ∈ F) ∧
-    ∀ r, r ∈ P → ∃ s ξ, Le P R s r ∧ opair s ξ ∈ F
-
-@[defn] protected theorem DP.isEval {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) :
-    DP fun c => IsEval (f c) (g c) (h c) := by unfold SetModel.IsEval; prove_def
-
-/-- The condition `q` forces the name `F` to be an element of the set `X`. -/
-def EvalIn (P R F X q : V) : Prop :=
-  ∀ r, Le P R r q → ∃ s ξ, Le P R s r ∧ ξ ∈ X ∧ opair s ξ ∈ F
-
-@[defn] protected theorem DP.evalIn {f g h k l : (Fin n → V) → V} (hf : DT f) (hg : DT g)
-    (hh : DT h) (hk : DT k) (hl : DT l) : DP fun c => EvalIn (f c) (g c) (h c) (k c) (l c) := by
-  unfold SetModel.EvalIn; prove_def
-
-theorem EvalIn.mono (hP : IsPoset P R) (h : EvalIn P R F X q) (hr : Le P R r q) (hX : X ⊆ Y) :
-    EvalIn P R F Y r := fun s hs => by
-  obtain ⟨t, ξ, h1, h2, h3⟩ := h s (hP.trans hs hr)
-  exact ⟨t, ξ, h1, hX ξ h2, h3⟩
-
-end ZF
 
 section ZFC
 

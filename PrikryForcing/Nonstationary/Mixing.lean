@@ -162,6 +162,13 @@ variable (hD : NSData D)
 
 include hD
 
+/-- If `q` extends `s`, then the splice of `u ≤ q ↾ β` and `q` extends the splice of `u` and `s`. -/
+theorem splice_mono (hα : IsOrd α) (hβ : IsOrd β) (hβα : β ⊆ α) (h : NLe D α q s)
+    (hu : NLe D β u (rst q β)) : NLe D α (splice β u q) (splice β u s) := by
+  refine hD.nLe_splice hα hβ hβα (hD.nLe_trans hα (hD.splice_nLe hα hβ hβα h.left hu) h)
+    (hD.nLe_trans hβ hu (h.rst hβα hβ)) ?_
+  rw [rst_splice_self hu.left h.left.1]; exact hD.nLe_refl hu.left
+
 /-- The iteration `P_β` is an element of `V_γ` for every inaccessible cardinal `γ` above `β`. -/
 theorem nsP_mem_Vs (hγ : IsInacc γ) (hβ : β ∈ γ) : nsP D β ∈ Vs γ := by
   classical
