@@ -202,7 +202,7 @@ theorem NonstatSupp.mono (h : NonstatSupp α s) (hβ : β ⊆ α) (ha : a ⊆ s)
   fun γ hγ hγβ => let ⟨C, hC, h1⟩ := h γ hγ (Subset.trans hγβ hβ)
     ⟨C, hC, fun ξ hξ h2 => h1 ξ hξ (ha ξ h2)⟩
 
-/-- The part of a club above an ordinal is a club. -/
+/-- The elements of `γ` above `β ∈ γ` form a club. -/
 theorem isClub_above (hγ : IsInacc γ) (hβ : β ∈ γ) : IsClub γ (sep γ fun ξ => β ∈ ξ) := by
   have hO : IsOrd γ := hγ.1.1.1
   have hm : ∀ ξ, ξ ∈ sep γ (fun ξ => β ∈ ξ) ↔ ξ ∈ γ ∧ β ∈ ξ := fun ξ => mem_sep

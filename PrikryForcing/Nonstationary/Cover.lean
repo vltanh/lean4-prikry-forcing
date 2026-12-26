@@ -7,11 +7,15 @@ public import PrikryForcing.Nonstationary.Fusion
 # Covering sequences of names of elements of the ground model
 
 Let `P_α` be an iteration with nonstationary support of forcings with the Prikry property and with
-closed dense sets for the direct extension orders, where `α` is inaccessible.
+closed dense sets for the direct extension orders.
 
+* `NSClosed.exists_inter`: few dense open sets of tails have a dense intersection.
 * `NSClosed.exists_cover`: a sequence of names of elements of the ground model, of length `μ < α`,
-  is forced by a direct extension of any given condition into a set with fewer than `α` elements.
-* `NSClosed.exists_cover_seq`: for a sequence of length `α`, a direct extension forces, for all `β`
+  is forced by a direct extension of any given condition into a set with fewer than `κ` elements, if
+  `α` is a limit ordinal and the iterations `P_β`, `β < α`, have fewer than `κ` elements.
+* `NSClosed.exists_decides_seq`: a direct extension reduces a sequence of `μ ≤ β` sentences to the
+  generic filter on `P_{β + 1}`.
+* `NSClosed.exists_cover_seq`: for a sequence of length `α`, `α` inaccessible, a direct extension forces, for all `β`
   in a club, the names before `β` into a set `X β` with fewer than `α` elements.
 -/
 
@@ -21,7 +25,7 @@ namespace SetModel
 
 universe u
 
-variable {V : Type u} [L.Structure V] {n : ℕ} {D E F X α β μ ν i p q : V} [IsZFC V]
+variable {V : Type u} [L.Structure V] {n : ℕ} {D E F X α β κ μ ν i p q : V} [IsZFC V]
 
 namespace NSClosed
 
@@ -33,17 +37,16 @@ include hD hE
 conditions such that the tails after `β` that form an element of `W i` are open and dense for the
 direct extension order. Every condition `p` has a direct extension `q` with
 `q ↾ (β + 1) = p ↾ (β + 1)` that is in `W i` for all `i < μ`. -/
-theorem exists_inter (hα : IsInacc α) (hβ : β ∈ α) (hμO : IsOrd μ) (hμ : μ ⊆ β) {W : V → V → Prop}
+theorem exists_inter (hO : IsOrd α) (hβ : β ∈ α) (hμO : IsOrd μ) (hμ : μ ⊆ β) {W : V → V → Prop}
     (hWo : ∀ i s q, i ∈ μ → W i s → SLe D α q s → rst q (succ β) = rst s (succ β) → W i q)
     (hWd : ∀ i s, i ∈ μ → IsCond D α s → ∃ q, SLe D α q s ∧ rst q (succ β) = rst s (succ β) ∧ W i q)
     (hp : IsCond D α p) (hW : DP fun c : Fin 2 → V => W (c 0) (c 1) := by prove_def) :
     ∃ q, SLe D α q p ∧ rst q (succ β) = rst p (succ β) ∧ ∀ i, i ∈ μ → W i q := by
   have hW' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => W (f c) (g c) :=
     fun hf hg => DP.comp₂ hW hf hg
-  have hO : IsOrd α := hα.1.1.1
   have hβO := hO.mem hβ
   have hS := hβO.succ
-  have hSs : succ β ⊆ α := hO.1 _ (hα.1.1.2.2 β hβ)
+  have hSs : succ β ⊆ α := hO.succ_subset hβ
   have hr := hp.rst hSs hS
   have hlow : ∀ ν, IsOrd ν → ν ⊆ β → ∀ γ, γ ∈ dom D → γ ∈ α → γ ∉ succ β → ν ∈ γ :=
     fun ν hν h γ _ hγ h1 => by
@@ -89,24 +92,24 @@ theorem exists_inter (hα : IsInacc α) (hβ : β ∈ α) (hμO : IsOrd μ) (hμ
 
 /-- Let `F i`, `i < μ`, be names of elements of the ground model, `μ ≤ β < α`. Every condition `p` has
 a direct extension `q` with `q ↾ (β + 1) = p ↾ (β + 1)` that forces all of them into a set with
-fewer than `α` elements. -/
-theorem exists_cover (hα : IsInacc α) (hQ : ∀ β, β ∈ α → β ∈ dom D →
+fewer than `κ` elements, if `α` is a limit ordinal and the iterations `P_β`, `β < α`, have fewer than
+`κ` elements. -/
+theorem exists_cover (hκ : SmallCard κ) (hl : IsLim α) (hs' : ∀ β, β ∈ α → SizeLt (nsP D β) κ) (hQ : ∀ β, β ∈ α → β ∈ dom D →
       IterandPrikry (nsP D β) (nsR D β) (pfst (app D β)) (psnd (app D β)))
-    (hβ : β ∈ α) (hμO : IsOrd μ) (hμ : μ ⊆ β)
+    (hμκ : SizeLt μ κ) (hβ : β ∈ α) (hμO : IsOrd μ) (hμ : μ ⊆ β)
     (hF : ∀ i, i ∈ μ → IsEval (nsP D α) (nsR D α) (app F i)) (hp : IsCond D α p) :
     ∃ q, SLe D α q p ∧ rst q (succ β) = rst p (succ β) ∧
-      ∃ X, SizeLt X α ∧ ∀ i, i ∈ μ → EvalIn (nsP D α) (nsR D α) (app F i) X q := by
-  have hO : IsOrd α := hα.1.1.1
+      ∃ X, SizeLt X κ ∧ ∀ i, i ∈ μ → EvalIn (nsP D α) (nsR D α) (app F i) X q := by
+  have hO : IsOrd α := hl.1
   have hP := hD.isPoset hO
-  obtain ⟨q, hq, h1, h2⟩ := exists_inter hD hE hα hβ hμO hμ (W := fun i s =>
-    ∃ X, SizeLt X α ∧ EvalIn (nsP D α) (nsR D α) (app F i) X s)
+  obtain ⟨q, hq, h1, h2⟩ := exists_inter hD hE hO hβ hμO hμ (W := fun i s =>
+    ∃ X, SizeLt X κ ∧ EvalIn (nsP D α) (nsR D α) (app F i) X s)
     (fun i s q _ ⟨X, hX, h⟩ hq _ => ⟨X, hX, h.mono hP (hD.sLe_nLe hq) (Subset.refl X)⟩)
-    (fun i s hi hs => hD.exists_small_cover hα hQ (hF i hi) (hα.1.1.2.2 β hβ) hs) hp
+    (fun i s hi hs => hD.exists_small_cover hκ hl hs' hQ (hF i hi) (hl.2.2 β hβ) hs) hp
     (by prove_def)
-  obtain ⟨c, -, hc⟩ := exists_fn (R := fun i X => SizeLt X α ∧
+  obtain ⟨c, -, hc⟩ := exists_fn (R := fun i X => SizeLt X κ ∧
     EvalIn (nsP D α) (nsR D α) (app F i) X q) μ h2
-  exact ⟨q, hq, h1, bigU μ (app c), hα.smallCard.bigU
-    ⟨μ, hμO.mem_of_subset_of_mem hO hμ hβ, .refl μ⟩ (by prove_def) fun i hi => (hc i hi).1,
+  exact ⟨q, hq, h1, bigU μ (app c), hκ.bigU hμκ (by prove_def) fun i hi => (hc i hi).1,
     fun i hi => (hc i hi).2.mono hP (hP.refl (mem_nsP.2 hq.left))
       fun x hx => (mem_bigU).2 ⟨i, hi, hx⟩⟩
 
@@ -114,7 +117,7 @@ theorem exists_cover (hα : IsInacc α) (hQ : ∀ β, β ∈ α → β ∈ dom D
 extension `q` with `q ↾ (β + 1) = p ↾ (β + 1)` such that, for all `i < μ`, the conditions `u` of
 `P_{β + 1}` that form with the tail of `q` a condition that decides whether the generic filter meets
 `K i` are dense below `q ↾ (β + 1)`. -/
-theorem exists_decides_seq (hα : IsInacc α) (hQ : ∀ β, β ∈ α → β ∈ dom D →
+theorem exists_decides_seq (hO : IsOrd α) (hQ : ∀ β, β ∈ α → β ∈ dom D →
       IterandPrikry (nsP D β) (nsR D β) (pfst (app D β)) (psnd (app D β)))
     (hβ : β ∈ α) (hμO : IsOrd μ) (hμ : μ ⊆ β) {K : V}
     (hK : ∀ i, i ∈ μ → IsOpen (nsP D α) (nsR D α) (app K i)) (hp : IsCond D α p) :
@@ -122,15 +125,14 @@ theorem exists_decides_seq (hα : IsInacc α) (hQ : ∀ β, β ∈ α → β ∈
       ∀ u, NLe D (succ β) u (rst q (succ β)) → ∃ u', NLe D (succ β) u' u ∧
         ((∀ r, NLe D α r (splice (succ β) u' q) → r ∉ app K i) ∨
           DenseBelow (nsP D α) (nsR D α) (app K i) (splice (succ β) u' q)) := by
-  have hO : IsOrd α := hα.1.1.1
   have hP := hD.isPoset hO
   have hS := (hO.mem hβ).succ
-  have hSs : succ β ⊆ α := hO.1 _ (hα.1.1.2.2 β hβ)
+  have hSs : succ β ⊆ α := hO.succ_subset hβ
   let Dc : V → V → Prop := fun i s => (∀ r, NLe D α r s → r ∉ app K i) ∨
     DenseBelow (nsP D α) (nsR D α) (app K i) s
   have hDc : ∀ i s q, Dc i s → NLe D α q s → Dc i q := fun i s q h hq =>
     h.imp (fun h r hr => h r (hP.trans hr hq)) fun h r hr => h r (hP.trans hr hq)
-  refine exists_inter hD hE hα hβ hμO hμ (W := fun i s =>
+  refine exists_inter hD hE hO hβ hμO hμ (W := fun i s =>
     ∀ u, NLe D (succ β) u (rst s (succ β)) → ∃ u', NLe D (succ β) u' u ∧ Dc i (splice (succ β) u' s))
     (fun i s q _ h hq h1 u hu => ?_) (fun i s hi hs => ?_) hp (by prove_def)
   · obtain ⟨u', h2, h3⟩ := h u (h1 ▸ hu)
@@ -184,7 +186,8 @@ theorem exists_cover_seq (hα : IsInacc α) (hQ : ∀ β, β ∈ α → β ∈ d
       exact ⟨hq, X, hX, fun i hi => (h3 i hi).mono hP
         (hD.nLe_of (hO.mem hβ).succ hq hsP h1 h2) (Subset.refl X)⟩)
     (fun β s hβ hs => by
-      obtain ⟨q, hq, h1, X, hX, h2⟩ := exists_cover hD hE hα hQ hβ (hO.mem hβ) (Subset.refl β)
+      obtain ⟨q, hq, h1, X, hX, h2⟩ := exists_cover hD hE hα.smallCard hα.1.1
+        (fun β hβ => hD.sizeLt_nsP hα hβ) hQ ⟨β, hβ, .refl β⟩ hβ (hO.mem hβ) (Subset.refl β)
         (fun i hi => hF i (hO.trans hi hβ)) hs
       exact ⟨q, hq.left, ⟨hq.left, X, hX, h2⟩, h1, hq.tailLe _⟩) hp hν (by prove_def)
   exact ⟨q, C, h1, h2, h3, fun β hβ => (h4 β hβ).2⟩

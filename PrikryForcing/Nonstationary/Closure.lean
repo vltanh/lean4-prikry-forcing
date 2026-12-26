@@ -7,7 +7,8 @@ public import PrikryForcing.Nonstationary.Mixing
 
 Each iterand `β` of the iterations considered here has a dense set for the direct extension order
 such that decreasing sequences of length less than `β` in this set have lower bounds in it
-(`IsClosedIterand`; the set is given by the pairs `(p, x)` such that `p` forces `x` to be in it).
+(`IsClosedIterand`; the set is given by a relation between conditions `p` and names `x`, such as
+"`p` forces `x` to be in the set").
 
 * `NSClosed D E`: the sets `E β` are such sets for the iterands of `D`.
 * `TailIn E β p`: from the stage `β` on, the values of `p` are in these sets.
@@ -29,9 +30,10 @@ section ZF
 
 variable [IsZF V]
 
-/-- The pairs in `E` are the pairs of a condition `p` and a name `x` such that `p` forces `x` to be
-in a certain set, dense for the direct extension order of the iterand, in which decreasing sequences
-of length less than `β` have lower bounds. -/
+/-- A relation `E` between conditions `p` and names `x` that is preserved by extensions of `p`, dense for
+the direct extension order of the iterand, and such that decreasing sequences of names in the
+relation with `p`, of length less than `β`, have lower bounds in the relation with `p`. An example is
+the relation "`p` forces `x ∈ C`" for a name `C` of a dense set with this closure property. -/
 structure IsClosedIterand (β P R S E : V) : Prop where
   /-- The names denote conditions of the iterand. -/
   refl : ∀ p x : V, opair p x ∈ E → opair p (opair x x) ∈ S
@@ -71,8 +73,9 @@ section ZFC
 
 variable [IsZFC V]
 
-/-- The support of a union of supports is not stationary, if below every inaccessible cardinal there
-are few supports, or the union is contained in `β`. -/
+/-- Let `X` be a subset of the union of the supports of the conditions `t i`, `i ∈ I`, without elements
+in `β`. Then `X` is not stationary in any inaccessible `γ ⊆ α`, if for each inaccessible `γ ⊆ α`
+above `β` the index set `I` has fewer than `γ` elements or `X` has no element in `γ`. -/
 theorem nonstatSupp_iUnion (hβ : IsOrd β) {I t : V} (ht : ∀ i, i ∈ I → NonstatSupp α (dom (app t i)))
     (hI : ∀ γ, IsInacc γ → γ ⊆ α → β ∈ γ → SizeLt I γ ∨ ∀ ξ, ξ ∈ X → ξ ∉ γ)
     (hX : ∀ ξ, ξ ∈ X → ξ ∉ β ∧ ∃ i, i ∈ I ∧ ξ ∈ dom (app t i)) : NonstatSupp α X :=

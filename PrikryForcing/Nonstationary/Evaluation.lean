@@ -7,10 +7,11 @@ public import PrikryForcing.Nonstationary.PrikryProperty
 # Names of elements of the ground model
 
 Let `P_α` be an iteration with nonstationary support of forcings with the Prikry property, where `α`
-is inaccessible.
+is a limit ordinal, and `κ` a regular cardinal, closed under products, such that the iterations `P_β`,
+`β < α`, have fewer than `κ` elements. If `α` is inaccessible, one can take `κ = α`.
 
 * `NSData.exists_small_cover`: every condition `p` has a direct extension `q` that forces such a
-  name into a set `X` of the ground model with fewer than `α` elements, and `q ↾ β = p ↾ β` for a
+  name into a set `X` of the ground model with fewer than `κ` elements, and `q ↾ β = p ↾ β` for a
   given `β < α`.
 -/
 
@@ -20,7 +21,7 @@ namespace SetModel
 
 universe u
 
-variable {V : Type u} [L.Structure V] {n : ℕ} {D F P R X Y α β γ p q r u ξ : V}
+variable {V : Type u} [L.Structure V] {n : ℕ} {D F P R X Y α β γ κ p q r u ξ : V}
 
 section ZFC
 
@@ -35,23 +36,21 @@ include hD
 /-- If `u` ranges over a dense set of extensions of `q ↾ β` in `P_β`, where `β < α`, and each of the
 conditions formed by `u` and the tail of `q` forces the name `F` into a small set, then so does
 `q`. -/
-theorem evalIn_local (hα : IsInacc α) (hβ : β ∈ α)
+theorem evalIn_local (hκ : SmallCard κ) (hO : IsOrd α) (hβ : β ∈ α) (hs : SizeLt (nsP D β) κ)
     (h : ∀ u, NLe D β u (rst q β) → ∃ u', NLe D β u' u ∧
-      ∃ X, SizeLt X α ∧ EvalIn (nsP D α) (nsR D α) F X (splice β u' q)) :
-    ∃ X, SizeLt X α ∧ EvalIn (nsP D α) (nsR D α) F X q := by
-  have hO : IsOrd α := hα.1.1.1
+      ∃ X, SizeLt X κ ∧ EvalIn (nsP D α) (nsR D α) F X (splice β u' q)) :
+    ∃ X, SizeLt X κ ∧ EvalIn (nsP D α) (nsR D α) F X q := by
   have hβO := hO.mem hβ
   have hβs := hO.1 β hβ
   have hP := hD.isPoset hO
-  obtain ⟨g, -, hg⟩ := exists_fn (R := fun u X => SizeLt X α ∧
-    ((∃ X, SizeLt X α ∧ EvalIn (nsP D α) (nsR D α) F X (splice β u q)) →
+  obtain ⟨g, -, hg⟩ := exists_fn (R := fun u X => SizeLt X κ ∧
+    ((∃ X, SizeLt X κ ∧ EvalIn (nsP D α) (nsR D α) F X (splice β u q)) →
       EvalIn (nsP D α) (nsR D α) F X (splice β u q))) (nsP D β) fun u _ => by
-    by_cases h1 : ∃ X, SizeLt X α ∧ EvalIn (nsP D α) (nsR D α) F X (splice β u q)
+    by_cases h1 : ∃ X, SizeLt X κ ∧ EvalIn (nsP D α) (nsR D α) F X (splice β u q)
     · obtain ⟨X, h2, h3⟩ := h1
       exact ⟨X, h2, fun _ => h3⟩
-    · exact ⟨∅, ⟨∅, hO.trans empty_mem_omega hα.2.1, .refl ∅⟩, fun h => (h1 h).elim⟩
-  refine ⟨bigU (nsP D β) (app g), hα.smallCard.bigU (hα.sizeLt_of_mem (hD.nsP_mem_Vs hα hβ))
-    (by prove_def) fun u hu => (hg u hu).1, fun r hr => ?_⟩
+    · exact ⟨∅, ⟨∅, hκ.isOrd.trans empty_mem_omega hκ.2.1, .refl ∅⟩, fun h => (h1 h).elim⟩
+  refine ⟨bigU (nsP D β) (app g), hκ.bigU hs (by prove_def) fun u hu => (hg u hu).1, fun r hr => ?_⟩
   obtain ⟨u, hu, h1⟩ := h _ (NLe.rst hr hβs hβO)
   have h2 := hD.splice_nLe hO hβO hβs (NLe.left hr) hu
   have h3 := hD.nLe_splice hO hβO hβs (hD.nLe_trans hO h2 hr)
@@ -60,34 +59,36 @@ theorem evalIn_local (hα : IsInacc α) (hβ : β ∈ α)
   obtain ⟨s, ξ, h4, h5, h6⟩ := (hg u (mem_nsP.2 hu.left)).2 h1 _ h3
   exact ⟨s, ξ, hP.trans h4 h2, (mem_bigU).2 ⟨u, mem_nsP.2 hu.left, h5⟩, h6⟩
 
-/-- **Small covers.** Let `α` be inaccessible, `β < α`, and `F` a name of an element of the ground
+/-- **Small covers.** Let `α` be a limit ordinal and let the iterations `P_β`, `β < α`, have fewer than
+`κ` elements. Let `β < α`, and `F` a name of an element of the ground
 model. Every condition `p` has a direct extension `q` with `q ↾ β = p ↾ β` that forces `F` into a
-set with fewer than `α` elements. -/
-theorem exists_small_cover (hα : IsInacc α) (hQ : ∀ β, β ∈ α → β ∈ dom D →
+set with fewer than `κ` elements. -/
+theorem exists_small_cover (hκ : SmallCard κ) (hl : IsLim α)
+    (hs : ∀ β, β ∈ α → SizeLt (nsP D β) κ) (hQ : ∀ β, β ∈ α → β ∈ dom D →
       IterandPrikry (nsP D β) (nsR D β) (pfst (app D β)) (psnd (app D β)))
     (hF : IsEval (nsP D α) (nsR D α) F) (hβ : β ∈ α) (hp : IsCond D α p) :
     ∃ q, SLe D α q p ∧ rst q β = rst p β ∧
-      ∃ X, SizeLt X α ∧ EvalIn (nsP D α) (nsR D α) F X q := by
-  have hO : IsOrd α := hα.1.1.1
+      ∃ X, SizeLt X κ ∧ EvalIn (nsP D α) (nsR D α) F X q := by
+  have hO : IsOrd α := hl.1
   have hP := hD.isPoset hO
-  let K : V := sep (nsP D α) fun q => ∃ X, SizeLt X α ∧ EvalIn (nsP D α) (nsR D α) F X q
-  have hK : ∀ q, q ∈ K ↔ q ∈ nsP D α ∧ ∃ X, SizeLt X α ∧ EvalIn (nsP D α) (nsR D α) F X q :=
+  let K : V := sep (nsP D α) fun q => ∃ X, SizeLt X κ ∧ EvalIn (nsP D α) (nsR D α) F X q
+  have hK : ∀ q, q ∈ K ↔ q ∈ nsP D α ∧ ∃ X, SizeLt X κ ∧ EvalIn (nsP D α) (nsR D α) F X q :=
     fun q => mem_sep
   have hKo : ∀ q r, q ∈ K → NLe D α r q → r ∈ K := fun q r hq hr => by
     obtain ⟨-, X, h1, h2⟩ := (hK q).1 hq
     exact (hK r).2 ⟨hr.1, X, h1, h2.mono hP hr (Subset.refl X)⟩
   have hKl : ∀ β q, β ∈ α → IsCond D α q → (∀ u, NLe D β u (rst q β) →
       ∃ u', NLe D β u' u ∧ splice β u' q ∈ K) → q ∈ K := fun β q hβ hq h =>
-    (hK q).2 ⟨mem_nsP.2 hq, hD.evalIn_local hα hβ fun u hu => by
+    (hK q).2 ⟨mem_nsP.2 hq, hD.evalIn_local hκ hO hβ (hs β hβ) fun u hu => by
       obtain ⟨u', h1, h2⟩ := h u hu; exact ⟨u', h1, ((hK _).1 h2).2⟩⟩
   -- every condition has a direct extension in `K`
   have key : ∀ p, IsCond D α p → ∃ q, SLe D α q p ∧ q ∈ K := fun p hp => by
     by_contra h
     push Not at h
     obtain ⟨q, hq, h1⟩ := hD.exists_avoid hO hQ (K := K) hKo (fun q hq => ((hK q).1 hq).1)
-      (fun β q hβ => hKl (succ β) q (hα.1.1.2.2 β (hp.2.1 β hβ).1)) hp h
+      (fun β q hβ => hKl (succ β) q (hl.2.2 β (hp.2.1 β hβ).1)) hp h
     obtain ⟨s, ξ, h2, h3⟩ := hF.2 q (mem_nsP.2 hq.left)
-    refine h1 s h2 ((hK s).2 ⟨h2.1, upair ξ ξ, hα.smallCard.singleton ξ, fun r hr => ?_⟩)
+    refine h1 s h2 ((hK s).2 ⟨h2.1, upair ξ ξ, hκ.singleton ξ, fun r hr => ?_⟩)
     exact ⟨r, ξ, hP.refl hr.1, by simp, hF.1 s r ξ h3 hr⟩
   have hβO := hO.mem hβ
   have hβs := hO.1 β hβ

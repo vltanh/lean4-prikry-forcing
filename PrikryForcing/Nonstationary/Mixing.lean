@@ -12,7 +12,8 @@ Let `P_α` be an iteration with nonstationary support and `β ≤ α`.
   `β`.
 * `NSData.exists_mix`: let `t u ∈ P_α` be conditions with `t u ↾ β = u`, for `u` in an antichain `A`
   of `P_β`. For every `r ∈ P_β` there is a condition `q ∈ P_α` with `q ↾ β = r` such that every `u`
-  in `A` forces that the tails of `q` and `t u` are equal on the support of `t u`.
+  in `A` forces the values of `q` and `t u` to be direct extensions of each other, on the part of the
+  support of `t u` from `β` on.
 * `NSData.exists_tail`: if densely many extensions of `r ∈ P_β` have a tail that is a direct
   extension of the tail of `p` and gives a condition in the open set `K`, then there is one such
   tail for `r`, when `K` is determined by dense subsets of `P_β`.
@@ -192,9 +193,14 @@ theorem nsP_mem_Vs (hγ : IsInacc γ) (hβ : β ∈ γ) : nsP D β ∈ Vs γ := 
   exact hs _ _ (power_mem_Vs hl (prod_mem_Vs hl (ord_mem_Vs hl hβ) (sUnion_mem_Vs hl h1)))
     fun p hp => ((mem_sep).1 hp).1
 
+/-- If `γ` is inaccessible and `β < γ`, then the iteration `P_β` has fewer than `γ` elements. -/
+theorem sizeLt_nsP (hγ : IsInacc γ) (hβ : β ∈ γ) : SizeLt (nsP D β) γ :=
+  hγ.sizeLt_of_mem (hD.nsP_mem_Vs hγ hβ)
+
 /-! ### Mixing tails -/
 
-/-- The support of a mixture of fewer than `γ` conditions is not stationary. -/
+/-- Let `X` be a subset of the union of the supports of the conditions `t u`, for `u` in a subset `A` of
+`P_β`, without elements in `β`. Then `X` is not stationary in any inaccessible `γ ⊆ α`. -/
 theorem nonstatSupp_mix (hβ : IsOrd β) {A t X : V} (hA : A ⊆ nsP D β)
     (ht : ∀ u, u ∈ A → IsCond D α (app t u))
     (hX : ∀ ξ, ξ ∈ X → ξ ∉ β ∧ ∃ u, u ∈ A ∧ ξ ∈ dom (app t u)) : NonstatSupp α X :=

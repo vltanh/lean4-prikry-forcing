@@ -7,13 +7,13 @@ public import PrikryForcing.Basic.PrikryType
 # Names of elements of the ground model
 
 A name of an element of the ground model is given by the set `F` of the pairs `(r, ξ)` such that `r`
-forces the name to be equal to `ξ` (`IsEval`); `EvalIn P R F X q` says that `q` forces it to be an
-element of `X`.
+forces `ξ` to be a value of the name (`IsEval`); `EvalIn P R F X q` says that `q` forces some element
+of `X` to be a value.
 
 * `Generic.exists_eval`: a function of the generic extension between sets of the ground model is
   given by a function `F` of the ground model whose values are such names.
 * `Generic.exists_of_evalIn`: if a condition in the generic filter forces the name into `X`, then a
-  condition in the filter forces it to be equal to an element of `X`.
+  condition in the filter forces an element of `X` to be a value.
 -/
 
 @[expose] public section
@@ -31,7 +31,8 @@ section ZF
 variable [IsZF V]
 
 /-- The set `F` of pairs is a name of an element of the ground model: `(r, ξ) ∈ F` means that `r`
-forces it to be `ξ`. -/
+forces `ξ` to be a value of the name. Each condition has an extension that forces some `ξ` to be a
+value. Several values are allowed. -/
 def IsEval (P R F : V) : Prop :=
   (∀ r s ξ, opair r ξ ∈ F → Le P R s r → opair s ξ ∈ F) ∧
     ∀ r, r ∈ P → ∃ s ξ, Le P R s r ∧ opair s ξ ∈ F
@@ -39,7 +40,7 @@ def IsEval (P R F : V) : Prop :=
 @[defn] protected theorem DP.isEval {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) :
     DP fun c => IsEval (f c) (g c) (h c) := by unfold SetModel.IsEval; prove_def
 
-/-- The condition `q` forces the name `F` to be an element of the set `X`. -/
+/-- The condition `q` forces that the name `F` has a value in the set `X`. -/
 def EvalIn (P R F X q : V) : Prop :=
   ∀ r, Le P R r q → ∃ s ξ, Le P R s r ∧ ξ ∈ X ∧ opair s ξ ∈ F
 
@@ -60,8 +61,8 @@ variable [IsZFC V] {ℙ : ForcingNotion V} (G : Generic ℙ)
 
 namespace Generic
 
-/-- If `F` is a name of an element of the ground model that a condition `q` in the generic filter
-forces into `X`, then a condition in the filter forces it to be equal to an element of `X`. -/
+/-- If a condition `q` in the generic filter forces that the name `F` has a value in `X`, then a
+condition in the filter forces an element of `X` to be a value. -/
 theorem exists_of_evalIn (h : EvalIn ℙ.P ℙ.R F X q) (hq : q ∈ G) :
     ∃ s ξ, s ∈ G ∧ ξ ∈ X ∧ opair s ξ ∈ F := by
   obtain ⟨s, hs, -, ξ, h1⟩ := G.meets_below (D := fun s => ∃ ξ, ξ ∈ X ∧ opair s ξ ∈ F)
@@ -70,8 +71,9 @@ theorem exists_of_evalIn (h : EvalIn ℙ.P ℙ.R F X q) (hq : q ∈ G) :
       exact ⟨s, h1, ξ, h2⟩
   exact ⟨s, ξ, hs, h1⟩
 
-/-- A relation between elements of the ground model that is definable in the generic extension from
-an element of the extension is given by the forcing relation. -/
+/-- For an element `f` of the generic extension, the relation `(i, y) ∈ f` between elements `i`, `y` of
+the ground model is given by a definable relation between `i`, `y` and the conditions in the generic
+filter. -/
 theorem exists_forces_opair (f : G.Ext) : ∃ F : V → V → V → Prop,
     (DP fun c : Fin 3 → V => F (c 0) (c 1) (c 2)) ∧
     (∀ q i y, F q i y → q ∈ ℙ.P) ∧ (∀ q r i y, F q i y → Le ℙ.P ℙ.R r q → F r i y) ∧

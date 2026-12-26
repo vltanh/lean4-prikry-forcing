@@ -8,7 +8,7 @@ public import PrikryForcing.Basic.Functions
 
 A Prikry-type forcing is a poset `(P, R)` with a second order `S ⊆ R`, the direct extension order,
 such that every condition has a direct extension that decides a given sentence. The property is
-stated here for dense open sets (`PrikryProp`): for an open set `D`, every condition has a direct
+stated here for open sets (`PrikryProp`): for an open set `D`, every condition has a direct
 extension `q` such that either no extension of `q` is in `D`, or `D` is dense below `q`.
 
 * `exists_antichain`: every set of conditions has a maximal antichain.
