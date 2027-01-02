@@ -1,8 +1,8 @@
 # Prikry-type forcing
 
-[![Lean Action CI](https://github.com/vltanh/lean4-prikry-forcing/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/vltanh/lean4-prikry-forcing/actions/workflows/lean_action_ci.yml)
+[![Lean Action CI](https://github.com/formal-set-theory/lean4-prikry-forcing/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/formal-set-theory/lean4-prikry-forcing/actions/workflows/lean_action_ci.yml)
 
-A Lean 4 library on Prikry-type forcing inside first-order models of ZFC, on Mathlib and [lean4-set-model](https://github.com/vltanh/lean4-set-model):
+A Lean 4 library on Prikry-type forcing inside first-order models of ZFC, on Mathlib and [lean4-set-model](https://github.com/formal-set-theory/lean4-set-model):
 
 - iterations of Prikry-type forcings with nonstationary support, as defined by Ben-Neria and Unger: the Prikry property, fusion, covering, and preservation of cardinals and of stationary sets;
 - ultrapowers of the universe by normal measures on `P_κ(X)`: the transitive collapse, Łoś's theorem, projections of measures and factor maps.
@@ -86,7 +86,7 @@ Lean `v4.37.0-rc1`, Mathlib `v4.37.0-rc1`, the module system. In a [`lakefile.to
 ```toml
 [[require]]
 name = "PrikryForcing"
-git = "https://github.com/vltanh/lean4-prikry-forcing"
+git = "https://github.com/formal-set-theory/lean4-prikry-forcing"
 rev = "<commit>"
 ```
 
